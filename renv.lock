@@ -227,16 +227,6 @@
       ],
       "Hash": "cd52c065c9e687c60c56b51f10f7bcd3"
     },
-    "DiceDesign": {
-      "Package": "DiceDesign",
-      "Version": "1.10",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R"
-      ],
-      "Hash": "ac8b12951882c375d1a14f64c93e78f1"
-    },
     "FD": {
       "Package": "FD",
       "Version": "1.0-12.3",
@@ -260,51 +250,6 @@
         "stats"
       ],
       "Hash": "7a29697b75e027767a53fde6c903eca7"
-    },
-    "GPfit": {
-      "Package": "GPfit",
-      "Version": "1.0-9",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "lattice",
-        "lhs"
-      ],
-      "Hash": "900193ab977c1f09525e5713fafcf0a9"
-    },
-    "GUniFrac": {
-      "Package": "GUniFrac",
-      "Version": "1.8.1",
-      "Source": "GitHub",
-      "Repository": "CRAN",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteRepo": "GUniFrac",
-      "RemoteUsername": "MarschmiLab",
-      "RemoteRef": "HEAD",
-      "RemoteSha": "91321d0d07a1584b962638f21584be72c6d15ff9",
-      "Requirements": [
-        "MASS",
-        "Matrix",
-        "R",
-        "Rcpp",
-        "ape",
-        "dirmult",
-        "foreach",
-        "ggplot2",
-        "ggrepel",
-        "inline",
-        "matrixStats",
-        "methods",
-        "modeest",
-        "parallel",
-        "rmutil",
-        "statmod",
-        "stats",
-        "utils",
-        "vegan"
-      ],
-      "Hash": "85e41efb3bbc497cf528598c4a975530"
     },
     "GenomeInfoDb": {
       "Package": "GenomeInfoDb",
@@ -415,17 +360,6 @@
       ],
       "Hash": "f98500eeb93e8a66ad65be955a848595"
     },
-    "KernSmooth": {
-      "Package": "KernSmooth",
-      "Version": "2.23-22",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "stats"
-      ],
-      "Hash": "2fecebc3047322fa5930f74fae5de70f"
-    },
     "MASS": {
       "Package": "MASS",
       "Version": "7.3-60.0.1",
@@ -440,17 +374,6 @@
         "utils"
       ],
       "Hash": "b765b28387acc8ec9e9c1530713cb19c"
-    },
-    "MBA": {
-      "Package": "MBA",
-      "Version": "0.1-2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "BH",
-        "R"
-      ],
-      "Hash": "bbeb7f28140fccd7253b308fbe7b50a7"
     },
     "Matrix": {
       "Package": "Matrix",
@@ -735,16 +658,6 @@
       ],
       "Hash": "9da85950949574264f92f91f0e23de26"
     },
-    "SQUAREM": {
-      "Package": "SQUAREM",
-      "Version": "2021.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R"
-      ],
-      "Hash": "0cf10dab0d023d5b46a5a14387556891"
-    },
     "ShortRead": {
       "Package": "ShortRead",
       "Version": "1.60.0",
@@ -984,19 +897,6 @@
       ],
       "Hash": "6377d4336f5c291b8a89d75fb8074828"
     },
-    "beeswarm": {
-      "Package": "beeswarm",
-      "Version": "0.4.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "grDevices",
-        "graphics",
-        "stats",
-        "utils"
-      ],
-      "Hash": "0f4e9d8caa6feaa7e409ae6c30f2ca66"
-    },
     "biomformat": {
       "Package": "biomformat",
       "Version": "1.30.0",
@@ -1227,19 +1127,6 @@
       ],
       "Hash": "bf366c80e2b55a5383b4af8fa2a10b74"
     },
-    "class": {
-      "Package": "class",
-      "Version": "7.3-22",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "MASS",
-        "R",
-        "stats",
-        "utils"
-      ],
-      "Hash": "f91f6b29f38b8c280f2b9477787d4bb2"
-    },
     "cli": {
       "Package": "cli",
       "Version": "3.6.3",
@@ -1260,22 +1147,6 @@
         "utils"
       ],
       "Hash": "3f038e5ac7f41d4ac41ce658c85e3042"
-    },
-    "clock": {
-      "Package": "clock",
-      "Version": "0.7.4",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "cpp11",
-        "lifecycle",
-        "rlang",
-        "tzdb",
-        "vctrs"
-      ],
-      "Hash": "dce6a8b20db8fc2fe9967d85f770b475"
     },
     "clue": {
       "Package": "clue",
@@ -1578,22 +1449,6 @@
       ],
       "Hash": "24754fce82729ff85317dd195b6646a8"
     },
-    "dendextend": {
-      "Package": "dendextend",
-      "Version": "1.19.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "datasets",
-        "ggplot2",
-        "magrittr",
-        "stats",
-        "utils",
-        "viridis"
-      ],
-      "Hash": "1eac6e791abbd86638185314ad588f4a"
-    },
     "desc": {
       "Package": "desc",
       "Version": "1.4.3",
@@ -1641,44 +1496,6 @@
       ],
       "Hash": "ea5bc8b4a6a01e4f12d98b58329930bb"
     },
-    "diagram": {
-      "Package": "diagram",
-      "Version": "1.6.5",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "graphics",
-        "shape",
-        "stats"
-      ],
-      "Hash": "c7f527c59edc72c4bce63519b8d38752"
-    },
-    "dials": {
-      "Package": "dials",
-      "Version": "1.4.2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "DiceDesign",
-        "R",
-        "cli",
-        "dplyr",
-        "glue",
-        "hardhat",
-        "lifecycle",
-        "pillar",
-        "purrr",
-        "rlang",
-        "scales",
-        "sfd",
-        "tibble",
-        "utils",
-        "vctrs",
-        "withr"
-      ],
-      "Hash": "753db51c7f6ec0d8196c215a5a3c28ce"
-    },
     "diffobj": {
       "Package": "diffobj",
       "Version": "0.3.5",
@@ -1704,16 +1521,6 @@
         "utils"
       ],
       "Hash": "33698c4b3127fc9f506654607fb73676"
-    },
-    "dirmult": {
-      "Package": "dirmult",
-      "Version": "0.1.3-5",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R"
-      ],
-      "Hash": "641fe6277ddd500835ba5cf4ce24013f"
     },
     "doBy": {
       "Package": "doBy",
@@ -1886,27 +1693,6 @@
         "Rcpp"
       ],
       "Hash": "49235792aad38657fffef40802f614c5"
-    },
-    "fBasics": {
-      "Package": "fBasics",
-      "Version": "4052.98",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "MASS",
-        "R",
-        "grDevices",
-        "graphics",
-        "gss",
-        "methods",
-        "spatial",
-        "stabledist",
-        "stats",
-        "timeDate",
-        "timeSeries",
-        "utils"
-      ],
-      "Hash": "d12fac1e5851c24b569be898ed651787"
     },
     "fansi": {
       "Package": "fansi",
@@ -2177,20 +1963,6 @@
       ],
       "Hash": "ddd903a23d4fd2fe030d509520119ad1"
     },
-    "future.apply": {
-      "Package": "future.apply",
-      "Version": "1.20.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "future",
-        "globals",
-        "parallel",
-        "utils"
-      ],
-      "Hash": "8275d30422b5ba5f96a90b706d4cd14c"
-    },
     "gargle": {
       "Package": "gargle",
       "Version": "1.5.2",
@@ -2287,21 +2059,6 @@
       ],
       "Hash": "ae855ad6d7be20dd7b05d43d25700398"
     },
-    "ggbeeswarm": {
-      "Package": "ggbeeswarm",
-      "Version": "0.7.2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "beeswarm",
-        "cli",
-        "ggplot2",
-        "lifecycle",
-        "vipor"
-      ],
-      "Hash": "899f28fe0388b7f687d7453429c2474d"
-    },
     "ggcyto": {
       "Package": "ggcyto",
       "Version": "1.30.2",
@@ -2323,18 +2080,6 @@
       ],
       "Hash": "5d3c0d179f1ea6c4a322c7b02ad7e7f2"
     },
-    "ggdendro": {
-      "Package": "ggdendro",
-      "Version": "0.2.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "MASS",
-        "R",
-        "ggplot2"
-      ],
-      "Hash": "6c64efa73d60c45946a5e6e3f894fdcd"
-    },
     "ggfun": {
       "Package": "ggfun",
       "Version": "0.1.8",
@@ -2351,25 +2096,6 @@
         "yulab.utils"
       ],
       "Hash": "ec2db46b707458520f6cd821cb313732"
-    },
-    "ggh4x": {
-      "Package": "ggh4x",
-      "Version": "0.3.1",
-      "Source": "Repository",
-      "Repository": "RSPM",
-      "Requirements": [
-        "S7",
-        "cli",
-        "ggplot2",
-        "grid",
-        "gtable",
-        "lifecycle",
-        "rlang",
-        "scales",
-        "stats",
-        "vctrs"
-      ],
-      "Hash": "024c1c1d5894bf313a1625b167984f2e"
     },
     "ggiraph": {
       "Package": "ggiraph",
@@ -2573,24 +2299,6 @@
       ],
       "Hash": "ab08ac61f3e1be454ae21911eb8bc2fe"
     },
-    "glmnet": {
-      "Package": "glmnet",
-      "Version": "4.1-10",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "Matrix",
-        "R",
-        "Rcpp",
-        "RcppEigen",
-        "foreach",
-        "methods",
-        "shape",
-        "survival",
-        "utils"
-      ],
-      "Hash": "158d36283dd26ca74066e6c09226a72f"
-    },
     "globals": {
       "Package": "globals",
       "Version": "0.19.0",
@@ -2612,17 +2320,6 @@
         "methods"
       ],
       "Hash": "5899f1eaa825580172bb56c08266f37c"
-    },
-    "goftest": {
-      "Package": "goftest",
-      "Version": "1.2-3",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "stats"
-      ],
-      "Hash": "dbe0201f91eeb15918dd3fbf01ee689a"
     },
     "googledrive": {
       "Package": "googledrive",
@@ -2677,13 +2374,6 @@
       ],
       "Hash": "d6db1667059d027da730decdc214b959"
     },
-    "gower": {
-      "Package": "gower",
-      "Version": "1.0.2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Hash": "7a37062c38f12229b5191cf5f593f91e"
-    },
     "graph": {
       "Package": "graph",
       "Version": "1.80.0",
@@ -2724,17 +2414,6 @@
       ],
       "Hash": "5b79228594f02385d4df4979284879ae"
     },
-    "gss": {
-      "Package": "gss",
-      "Version": "2.2-10",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "stats"
-      ],
-      "Hash": "e95118bb344cdc2dc49b9997fda1e59f"
-    },
     "gtable": {
       "Package": "gtable",
       "Version": "0.3.6",
@@ -2750,22 +2429,6 @@
         "stats"
       ],
       "Hash": "de949855009e2d4d0e52a844e30617ae"
-    },
-    "hardhat": {
-      "Package": "hardhat",
-      "Version": "1.4.2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "glue",
-        "rlang",
-        "sparsevctrs",
-        "tibble",
-        "vctrs"
-      ],
-      "Hash": "3925b503926399e7f9ae563faf11da4d"
     },
     "haven": {
       "Package": "haven",
@@ -2972,49 +2635,12 @@
       ],
       "Hash": "337fa0da3fe0506d235cde01d751b4c3"
     },
-    "infer": {
-      "Package": "infer",
-      "Version": "1.1.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "broom",
-        "cli",
-        "dplyr",
-        "generics",
-        "ggplot2",
-        "glue",
-        "grDevices",
-        "lifecycle",
-        "magrittr",
-        "methods",
-        "patchwork",
-        "purrr",
-        "rlang",
-        "tibble",
-        "tidyr",
-        "vctrs",
-        "withr"
-      ],
-      "Hash": "5e218ea23b93e36eac333da41e7e2e10"
-    },
     "ini": {
       "Package": "ini",
       "Version": "0.3.1",
       "Source": "Repository",
       "Repository": "CRAN",
       "Hash": "6154ec2223172bce8162d4153cda21f7"
-    },
-    "inline": {
-      "Package": "inline",
-      "Version": "0.3.21",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "methods"
-      ],
-      "Hash": "a816db522447eb5ca56e7d4e6e82e4eb"
     },
     "interp": {
       "Package": "interp",
@@ -3028,22 +2654,6 @@
         "deldir"
       ],
       "Hash": "824328a500468b76e61402b2cb3033df"
-    },
-    "ipred": {
-      "Package": "ipred",
-      "Version": "0.9-15",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "MASS",
-        "R",
-        "class",
-        "nnet",
-        "prodlim",
-        "rpart",
-        "survival"
-      ],
-      "Hash": "3c3e02183ef7b9225213b531d0ce43f5"
     },
     "isoband": {
       "Package": "isoband",
@@ -3181,27 +2791,6 @@
       ],
       "Hash": "0857b103442b4657416508733c8c6678"
     },
-    "lava": {
-      "Package": "lava",
-      "Version": "1.8.2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "SQUAREM",
-        "cli",
-        "future.apply",
-        "grDevices",
-        "graphics",
-        "methods",
-        "numDeriv",
-        "progressr",
-        "stats",
-        "survival",
-        "utils"
-      ],
-      "Hash": "f8f0fb4d165b5719fd17d57f5ddc3daa"
-    },
     "lazyeval": {
       "Package": "lazyeval",
       "Version": "0.2.2",
@@ -3211,17 +2800,6 @@
         "R"
       ],
       "Hash": "d908914ae53b04d4c0c0fd72ecc35370"
-    },
-    "lhs": {
-      "Package": "lhs",
-      "Version": "1.2.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "Rcpp"
-      ],
-      "Hash": "6d18e58d3d1de31b6e5415c1fe291113"
     },
     "lifecycle": {
       "Package": "lifecycle",
@@ -3491,51 +3069,6 @@
       ],
       "Hash": "c83992ef63553d1e4b97162a4a753470"
     },
-    "modeest": {
-      "Package": "modeest",
-      "Version": "2.4.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "fBasics",
-        "stable",
-        "stabledist",
-        "statip",
-        "stats"
-      ],
-      "Hash": "af93fbfa4f5fceb8d36d736ebc4b0982"
-    },
-    "modeldata": {
-      "Package": "modeldata",
-      "Version": "1.5.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "MASS",
-        "R",
-        "cli",
-        "dplyr",
-        "purrr",
-        "rlang",
-        "tibble"
-      ],
-      "Hash": "d60ff848c953cd349c121d3e4a81a3f2"
-    },
-    "modelenv": {
-      "Package": "modelenv",
-      "Version": "0.2.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "cli",
-        "glue",
-        "rlang",
-        "tibble",
-        "vctrs"
-      ],
-      "Hash": "d3c0bebed774ca58574f6f1d7e9b9a62"
-    },
     "modelr": {
       "Package": "modelr",
       "Version": "0.1.11",
@@ -3640,16 +3173,6 @@
       ],
       "Hash": "2c797b46eea7fb58ede195bc0b1f1138"
     },
-    "nortest": {
-      "Package": "nortest",
-      "Version": "1.0-4",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "stats"
-      ],
-      "Hash": "e587e7a30c737ad415590976481332e4"
-    },
     "numDeriv": {
       "Package": "numDeriv",
       "Version": "2016.8-1.1",
@@ -3659,25 +3182,6 @@
         "R"
       ],
       "Hash": "df58958f293b166e4ab885ebcad90e02"
-    },
-    "olsrr": {
-      "Package": "olsrr",
-      "Version": "0.6.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "car",
-        "ggplot2",
-        "goftest",
-        "graphics",
-        "gridExtra",
-        "nortest",
-        "stats",
-        "utils",
-        "xplorerr"
-      ],
-      "Hash": "0353505766f568f1b891b61e7c1eb595"
     },
     "openssl": {
       "Package": "openssl",
@@ -3743,36 +3247,6 @@
         "utils"
       ],
       "Hash": "f4d2d1926bcb9a9384193bd7fea39fe3"
-    },
-    "parsnip": {
-      "Package": "parsnip",
-      "Version": "1.4.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "dplyr",
-        "generics",
-        "ggplot2",
-        "globals",
-        "glue",
-        "hardhat",
-        "lifecycle",
-        "magrittr",
-        "pillar",
-        "prettyunits",
-        "purrr",
-        "rlang",
-        "sparsevctrs",
-        "stats",
-        "tibble",
-        "tidyr",
-        "utils",
-        "vctrs",
-        "withr"
-      ],
-      "Hash": "01b65f5a5d1397b31f62defa71cce5b2"
     },
     "patchwork": {
       "Package": "patchwork",
@@ -4076,27 +3550,6 @@
       ],
       "Hash": "790b1edafbd9980aeb8c3d77e3b0ba33"
     },
-    "prodlim": {
-      "Package": "prodlim",
-      "Version": "2025.04.28",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "KernSmooth",
-        "R",
-        "Rcpp",
-        "data.table",
-        "diagram",
-        "ggplot2",
-        "grDevices",
-        "graphics",
-        "lava",
-        "rlang",
-        "stats",
-        "survival"
-      ],
-      "Hash": "bf01a200549d13051f51ab15010aac52"
-    },
     "profvis": {
       "Package": "profvis",
       "Version": "0.4.0",
@@ -4123,18 +3576,6 @@
         "prettyunits"
       ],
       "Hash": "f4625e061cb2865f111b47ff163a5ca6"
-    },
-    "progressr": {
-      "Package": "progressr",
-      "Version": "0.18.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "digest",
-        "utils"
-      ],
-      "Hash": "ef4b2bde05f5ad616f8084141c682fe6"
     },
     "promises": {
       "Package": "promises",
@@ -4321,39 +3762,6 @@
       ],
       "Hash": "8cf9c239b96df1bbb133b74aef77ad0a"
     },
-    "recipes": {
-      "Package": "recipes",
-      "Version": "1.3.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "Matrix",
-        "R",
-        "cli",
-        "clock",
-        "dplyr",
-        "generics",
-        "glue",
-        "gower",
-        "hardhat",
-        "ipred",
-        "lifecycle",
-        "lubridate",
-        "magrittr",
-        "purrr",
-        "rlang",
-        "sparsevctrs",
-        "stats",
-        "tibble",
-        "tidyr",
-        "tidyselect",
-        "timeDate",
-        "utils",
-        "vctrs",
-        "withr"
-      ],
-      "Hash": "fa64dfb9b76177ecc7e2a52213c2669b"
-    },
     "reformulas": {
       "Package": "reformulas",
       "Version": "0.4.4",
@@ -4521,16 +3929,6 @@
       ],
       "Hash": "df99277f63d01c34e95e3d2f06a79736"
     },
-    "rmutil": {
-      "Package": "rmutil",
-      "Version": "1.1.10",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R"
-      ],
-      "Hash": "79c22a87416140a5c2252be2f89938dd"
-    },
     "robustbase": {
       "Package": "robustbase",
       "Version": "0.99-4-1",
@@ -4572,19 +3970,6 @@
       ],
       "Hash": "6ee25f9054a70f44d615300ed531ba8d"
     },
-    "rpart": {
-      "Package": "rpart",
-      "Version": "4.1.23",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "grDevices",
-        "graphics",
-        "stats"
-      ],
-      "Hash": "b3d390424f41d04174cccf84d49676c2"
-    },
     "rprojroot": {
       "Package": "rprojroot",
       "Version": "2.0.4",
@@ -4594,31 +3979,6 @@
         "R"
       ],
       "Hash": "4c8415e0ec1e29f3f4f6fc108bef0144"
-    },
-    "rsample": {
-      "Package": "rsample",
-      "Version": "1.3.2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "dplyr",
-        "furrr",
-        "generics",
-        "glue",
-        "lifecycle",
-        "methods",
-        "pillar",
-        "purrr",
-        "rlang",
-        "slider",
-        "tibble",
-        "tidyr",
-        "tidyselect",
-        "vctrs"
-      ],
-      "Hash": "1b3ba002dc2521d38330ad72bf4c4431"
     },
     "rstatix": {
       "Package": "rstatix",
@@ -4776,19 +4136,6 @@
       ],
       "Hash": "3f9796a8d0a0e8c6eb49a4b029359d1f"
     },
-    "sfd": {
-      "Package": "sfd",
-      "Version": "0.1.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "rlang",
-        "tibble"
-      ],
-      "Hash": "8798f23058ead1d2ffd1223dfc0c8906"
-    },
     "shape": {
       "Package": "shape",
       "Version": "1.4.6.1",
@@ -4835,20 +4182,6 @@
       ],
       "Hash": "4b4477baa9a939c5577e5ddb4bf01f28"
     },
-    "slider": {
-      "Package": "slider",
-      "Version": "0.3.3",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "rlang",
-        "vctrs",
-        "warp"
-      ],
-      "Hash": "32a5a8d39faf43f51f302a9cd20b0189"
-    },
     "snow": {
       "Package": "snow",
       "Version": "0.4-4",
@@ -4886,80 +4219,6 @@
         "utils"
       ],
       "Hash": "75940133cca2e339afce15a586f85b11"
-    },
-    "sparsevctrs": {
-      "Package": "sparsevctrs",
-      "Version": "0.3.6",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "rlang",
-        "vctrs"
-      ],
-      "Hash": "e89c5829944e61f37342317b9df4d54d"
-    },
-    "spatial": {
-      "Package": "spatial",
-      "Version": "7.3-17",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "graphics",
-        "stats",
-        "utils"
-      ],
-      "Hash": "1229a01b4ec059e9f2396724f2ec9010"
-    },
-    "stable": {
-      "Package": "stable",
-      "Version": "1.1.7",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "rmutil"
-      ],
-      "Hash": "c00a365b213eeae6c1ac999038599d23"
-    },
-    "stabledist": {
-      "Package": "stabledist",
-      "Version": "0.7-2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "stats"
-      ],
-      "Hash": "b399e5007fe512f314d74b41fa7e4a41"
-    },
-    "statip": {
-      "Package": "statip",
-      "Version": "0.2.3",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "clue",
-        "graphics",
-        "rpart",
-        "stats"
-      ],
-      "Hash": "e8f836ea3cd631116a3dc23e1a452538"
-    },
-    "statmod": {
-      "Package": "statmod",
-      "Version": "1.5.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "graphics",
-        "stats"
-      ],
-      "Hash": "5032a986f6ec715337d5a4551709adff"
     },
     "stringi": {
       "Package": "stringi",
@@ -5040,25 +4299,6 @@
       ],
       "Hash": "f8b2924480a2679e2bad9750646112fe"
     },
-    "tailor": {
-      "Package": "tailor",
-      "Version": "0.1.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "dplyr",
-        "generics",
-        "hardhat",
-        "purrr",
-        "rlang",
-        "tibble",
-        "tidyselect",
-        "vctrs"
-      ],
-      "Hash": "8923b204e6a4929dddd3f3ed86e08a71"
-    },
     "tensorA": {
       "Package": "tensorA",
       "Version": "0.36.2.1",
@@ -5133,37 +4373,6 @@
         "vctrs"
       ],
       "Hash": "a84e2cc86d07289b3b6f5069df7a004c"
-    },
-    "tidymodels": {
-      "Package": "tidymodels",
-      "Version": "1.4.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "broom",
-        "cli",
-        "conflicted",
-        "dials",
-        "dplyr",
-        "ggplot2",
-        "hardhat",
-        "infer",
-        "modeldata",
-        "parsnip",
-        "purrr",
-        "recipes",
-        "rlang",
-        "rsample",
-        "rstudioapi",
-        "tailor",
-        "tidyr",
-        "tune",
-        "workflows",
-        "workflowsets",
-        "yardstick"
-      ],
-      "Hash": "dafd39001dd3a35f782f97873f31b9c8"
     },
     "tidyr": {
       "Package": "tidyr",
@@ -5266,36 +4475,6 @@
       ],
       "Hash": "c328568cd14ea89a83bd4ca7f54ae07e"
     },
-    "timeDate": {
-      "Package": "timeDate",
-      "Version": "4052.112",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "graphics",
-        "methods",
-        "stats",
-        "utils"
-      ],
-      "Hash": "3557f60ea69f7377b2706095fb34ad66"
-    },
-    "timeSeries": {
-      "Package": "timeSeries",
-      "Version": "4052.112",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "grDevices",
-        "graphics",
-        "methods",
-        "stats",
-        "timeDate",
-        "utils"
-      ],
-      "Hash": "fd41bace4e4e2a8eac45087dece4faf8"
-    },
     "timechange": {
       "Package": "timechange",
       "Version": "0.3.0",
@@ -5342,38 +4521,6 @@
         "yulab.utils"
       ],
       "Hash": "d816a5695f616628cb03bb616ffd5c90"
-    },
-    "tune": {
-      "Package": "tune",
-      "Version": "2.0.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "GPfit",
-        "R",
-        "cli",
-        "dials",
-        "dplyr",
-        "generics",
-        "ggplot2",
-        "glue",
-        "hardhat",
-        "parallel",
-        "parsnip",
-        "purrr",
-        "recipes",
-        "rlang",
-        "rsample",
-        "tailor",
-        "tibble",
-        "tidyr",
-        "tidyselect",
-        "vctrs",
-        "withr",
-        "workflows",
-        "yardstick"
-      ],
-      "Hash": "187160985e7ff6ea31690d0e01b103a9"
     },
     "tzdb": {
       "Package": "tzdb",
@@ -5481,47 +4628,6 @@
       ],
       "Hash": "1cf04791d6222288c30d3c7d887da1ea"
     },
-    "vip": {
-      "Package": "vip",
-      "Version": "0.4.5",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "foreach",
-        "ggplot2",
-        "stats",
-        "tibble",
-        "utils",
-        "yardstick"
-      ],
-      "Hash": "6ed2d194c477878cf1815f6a3b8e68c1"
-    },
-    "vipor": {
-      "Package": "vipor",
-      "Version": "0.4.7",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "graphics",
-        "stats"
-      ],
-      "Hash": "86493c62c14eb78140f1725003958a77"
-    },
-    "viridis": {
-      "Package": "viridis",
-      "Version": "0.6.5",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "ggplot2",
-        "gridExtra",
-        "viridisLite"
-      ],
-      "Hash": "acd96d9fa70adeea4a5a1150609b9745"
-    },
     "viridisLite": {
       "Package": "viridisLite",
       "Version": "0.4.2",
@@ -5587,16 +4693,6 @@
       ],
       "Hash": "52f574062a7b66e56926988c3fbdb3b7"
     },
-    "warp": {
-      "Package": "warp",
-      "Version": "0.2.3",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R"
-      ],
-      "Hash": "8010fb39b9d16c928d924c2f310c0f6c"
-    },
     "whisker": {
       "Package": "whisker",
       "Version": "0.4.1",
@@ -5615,58 +4711,6 @@
         "graphics"
       ],
       "Hash": "cc2d62c76458d425210d1eb1478b30b4"
-    },
-    "workflows": {
-      "Package": "workflows",
-      "Version": "1.3.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "generics",
-        "glue",
-        "hardhat",
-        "lifecycle",
-        "modelenv",
-        "parsnip",
-        "recipes",
-        "rlang",
-        "sparsevctrs",
-        "tidyselect",
-        "vctrs",
-        "withr"
-      ],
-      "Hash": "34962cd878cec276f1d643fbb8c40ee3"
-    },
-    "workflowsets": {
-      "Package": "workflowsets",
-      "Version": "1.1.1",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "dplyr",
-        "generics",
-        "ggplot2",
-        "hardhat",
-        "lifecycle",
-        "parsnip",
-        "pillar",
-        "prettyunits",
-        "purrr",
-        "rlang",
-        "rsample",
-        "stats",
-        "tibble",
-        "tidyr",
-        "tune",
-        "vctrs",
-        "withr",
-        "workflows"
-      ],
-      "Hash": "23ab643f85a862c9f1f7daf6fc71eb4c"
     },
     "xfun": {
       "Package": "xfun",
@@ -5705,19 +4749,6 @@
       ],
       "Hash": "423df1e86d5533fcb73c6b02b4923b49"
     },
-    "xplorerr": {
-      "Package": "xplorerr",
-      "Version": "0.2.0",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "Rcpp",
-        "shiny",
-        "utils"
-      ],
-      "Hash": "cee831b907017346cccf58ef8461df11"
-    },
     "xtable": {
       "Package": "xtable",
       "Version": "1.8-4",
@@ -5736,27 +4767,6 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Hash": "51dab85c6c98e50a18d7551e9d49f76c"
-    },
-    "yardstick": {
-      "Package": "yardstick",
-      "Version": "1.3.2",
-      "Source": "Repository",
-      "Repository": "CRAN",
-      "Requirements": [
-        "R",
-        "cli",
-        "dplyr",
-        "generics",
-        "hardhat",
-        "lifecycle",
-        "rlang",
-        "tibble",
-        "tidyselect",
-        "utils",
-        "vctrs",
-        "withr"
-      ],
-      "Hash": "04af7b76ce6c3472553a8b508c073896"
     },
     "yulab.utils": {
       "Package": "yulab.utils",
