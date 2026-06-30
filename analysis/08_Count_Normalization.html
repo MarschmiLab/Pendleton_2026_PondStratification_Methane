@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.3.450">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Augustus Pendleton">
+<meta name="dcterms.date" content="2026-02-09">
+
+<title>Comparing Samples with Beta Diversity</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="08_Count_Normalization_files/libs/clipboard/clipboard.min.js"></script>
+<script src="08_Count_Normalization_files/libs/quarto-html/quarto.js"></script>
+<script src="08_Count_Normalization_files/libs/quarto-html/popper.min.js"></script>
+<script src="08_Count_Normalization_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="08_Count_Normalization_files/libs/quarto-html/anchor.min.js"></script>
+<link href="08_Count_Normalization_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="08_Count_Normalization_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="08_Count_Normalization_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="08_Count_Normalization_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="08_Count_Normalization_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#goals-of-this-document" id="toc-goals-of-this-document" class="nav-link active" data-scroll-target="#goals-of-this-document">Goals of this document</a></li>
+  <li><a href="#load-data-and-packages" id="toc-load-data-and-packages" class="nav-link" data-scroll-target="#load-data-and-packages">Load Data and Packages</a>
+  <ul class="collapse">
+  <li><a href="#exporting-data-for-picrust-format" id="toc-exporting-data-for-picrust-format" class="nav-link" data-scroll-target="#exporting-data-for-picrust-format">Exporting data for picrust format</a></li>
+  </ul></li>
+  <li><a href="#reading-in-picrust-results" id="toc-reading-in-picrust-results" class="nav-link" data-scroll-target="#reading-in-picrust-results">Reading in picrust results</a></li>
+  <li><a href="#absolute-abundance-normalization" id="toc-absolute-abundance-normalization" class="nav-link" data-scroll-target="#absolute-abundance-normalization">Absolute Abundance Normalization</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Comparing Samples with Beta Diversity</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Augustus Pendleton </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">February 9, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+</header>
+
+<section id="goals-of-this-document" class="level1">
+<h1>Goals of this document</h1>
+<p>We’ll first normalize each OTU’s relative abundance by copy number predictions via PICRUST, and then normalize by cell counts (absolute abundance).</p>
+</section>
+<section id="load-data-and-packages" class="level1">
+<h1>Load Data and Packages</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(phyloseq, biomformat, tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">write_bib</span>(<span class="at">file =</span> <span class="st">"data/08_Count_Normalization/packages.bib"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"code/R/plotting_aesthetics.R"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/07_Alpha_Diversity/diversity_physeq.RData"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<section id="exporting-data-for-picrust-format" class="level2">
+<h2 class="anchored" data-anchor-id="exporting-data-for-picrust-format">Exporting data for picrust format</h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Export feature/OTU table</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># As a biom file</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">taxa_are_rows</span>(diversity_physeq)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>otu<span class="ot">&lt;-</span><span class="fu">as</span>(<span class="fu">otu_table</span>(diversity_physeq),<span class="st">"matrix"</span>) <span class="co"># 't' to transform if taxa_are_rows=FALSE</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>otu_biom <span class="ot">&lt;-</span> <span class="fu">make_biom</span>(<span class="at">data=</span>otu)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">write_biom</span>(otu_biom,<span class="st">"data/08_Count_Normalization/otu_biom.biom"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>fasta_export_prep <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">tax_table</span>(diversity_physeq)) <span class="sc">%&gt;%</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ASV_Fasta =</span> <span class="fu">paste0</span>(<span class="st">"&gt;"</span>, ASV))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>seq_fasta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rbind</span>(fasta_export_prep<span class="sc">$</span>ASV_Fasta, fasta_export_prep<span class="sc">$</span>ASVseqs))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">write</span>(<span class="at">x =</span> seq_fasta, <span class="at">file =</span> <span class="st">"data/08_Count_Normalization/seqs.fasta"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center" data-engine.opts="-l">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> data/08_Count_Normalization</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://github.com/picrust/picrust2/archive/v2.6.0.tar.gz</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> xvzf  v2.6.0.tar.gz</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> picrust2-2.6.0/</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># MANUALLY EDITED YAML TO CHANGE ENV NAME</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> env create <span class="at">-f</span> picrust2-env.yaml</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate picrust2-AAI</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--editable</span> .</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="ex">picrust2_pipeline.py</span> <span class="at">-s</span> seqs.fasta <span class="at">-i</span> otu_biom.biom <span class="at">-o</span> output <span class="at">-p</span> 15 <span class="at">--verbose</span> <span class="at">--no_pathways</span> <span class="at">--skip_minpath</span> <span class="at">--remove_intermediate</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> deactivate</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 209 of 11122 ASVs were above the max NSTI cut-off of 2.0 and were removed from the downstream analyses.</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>We removed 209 ASVs as they didn’t have any close relatives.</p>
+</section>
+</section>
+<section id="reading-in-picrust-results" class="level1">
+<h1>Reading in picrust results</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>picrust_raw <span class="ot">&lt;-</span> <span class="fu">read_tsv</span>(<span class="st">"data/08_Count_Normalization/output/EC_metagenome_out/seqtab_norm.tsv.gz"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_to_rownames</span>(<span class="st">"normalized"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">read_tsv</span>(<span class="st">"data/08_Count_Normalization/output/combined_marker_predicted_and_nsti.tsv.gz"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">ASV =</span> sequence, <span class="at">copies_16S =</span> <span class="st">`</span><span class="at">16S_rRNA_Count</span><span class="st">`</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">"data/08_Count_Normalization/pred_16S_count.csv"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>dropped_asvs <span class="ot">&lt;-</span> <span class="fu">row.names</span>(otu)[<span class="sc">!</span><span class="fu">row.names</span>(otu) <span class="sc">%in%</span> <span class="fu">row.names</span>(picrust_raw)]</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(dropped_asvs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 209</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>dropped_asvs <span class="sc">%&gt;%</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">str_remove</span>(<span class="st">"ASV_"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.numeric</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sort</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  [1]  1475  1616  1710  1904  2559  2581  2671  2842  2855  2956  3300  3331
+ [13]  3352  3479  3589  3628  3637  3644  3753  3877  3921  3960  4043  4052
+ [25]  4096  4131  4204  4244  4416  4440  4604  4639  4801  4875  4954  4961
+ [37]  5280  5380  5393  5404  5437  5548  5904  5910  5951  6041  6143  6180
+ [49]  6237  6314  6408  6470  6482  6539  6793  6881  7059  7062  7070  7072
+ [61]  7081  7108  7111  7151  7162  7259  7358  7393  7473  7623  7669  7714
+ [73]  7741  7756  7771  7848  7921  7955  8075  8126  8159  8169  8195  8207
+ [85]  8244  8329  8337  8377  8498  8522  8698  8756  8764  8848  8989  8991
+ [97]  9023  9152  9360  9385  9492  9600  9643  9689  9702  9753  9763  9917
+[109]  9987  9992 10004 10036 10070 10101 10114 10120 10177 10196 10216 10236
+[121] 10262 10455 10591 10649 10654 10711 10713 10851 10930 10939 10961 10986
+[133] 11014 11017 11141 11172 11243 11245 11252 11286 11288 11316 11366 11367
+[145] 11397 11468 11495 11527 11609 11649 11657 11664 11693 11816 11839 11879
+[157] 11929 11962 11970 12014 12037 12285 12291 12438 12486 12566 12619 12663
+[169] 12686 12966 13027 13050 13155 13433 13475 13509 13595 13649 13664 13797
+[181] 13831 13866 13877 13890 14096 14153 14288 14406 14450 14691 14697 14728
+[193] 14756 14822 14899 15101 15112 15205 15268 15360 15361 15700 15763 15792
+[205] 15911 16111 16347 16526 16858</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># None of our top 1000 most abundant ASVs were kept, which makes me feel okay, they are gonna fall pretty low on the abundance distribution</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">colnames</span>(picrust_raw) <span class="sc">==</span> <span class="fu">colnames</span>(otu))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+</section>
+<section id="absolute-abundance-normalization" class="level1">
+<h1>Absolute Abundance Normalization</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>picrust_rel <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">t</span>(picrust_raw) <span class="sc">/</span> <span class="fu">colSums</span>(picrust_raw))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(picrust_rel)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>SR_D104 SR_D112 SR_D120 SR_D127 SR_D135 SR_D143 SR_D151 SR_D158 SR_D166 SR_D174 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D182 SR_D097 SR_D105 SR_D113 SR_D121 SR_D128 SR_D136 SR_D144 SR_D152 SR_D159 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D167 SR_D175 SR_D183 SR_D098 SR_D106 SR_D114 SR_D122 SR_D129 SR_D137 SR_D145 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D153 SR_D160 SR_D168 SR_D176 SR_D184 SR_D099 SR_D107 SR_D115 SR_D123 SR_D130 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D138 SR_D146 SR_D154 SR_D161 SR_D169 SR_D177 SR_D185 SR_D100 SR_D108 SR_D116 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D124 SR_D131 SR_D139 SR_D147 SR_D155 SR_D162 SR_D170 SR_D178 SR_D186 SR_D101 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D109 SR_D117 SR_D125 SR_D132 SR_D140 SR_D148 SR_D156 SR_D163 SR_D171 SR_D179 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D187 SR_D102 SR_D110 SR_D118 SR_D126 SR_D133 SR_D141 SR_D149 SR_D157 SR_D164 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D172 SR_D180 SR_D188 SR_D103 SR_D111 SR_D119 SR_D134 SR_D142 SR_D150 SR_D165 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D173 SR_D181 AP_D180 AP_D188 AP_D196 AP_D204 AP_D211 AP_D219 AP_D227 AP_D235 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D189 SR_D197 SR_D205 SR_D213 AP_D181 AP_D189 AP_D197 AP_D205 AP_D212 AP_D220 
+      1       1       1       1       1       1       1       1       1       1 
+AP_D228 AP_D236 SR_D190 SR_D198 SR_D206 SR_D214 AP_D182 AP_D190 AP_D198 AP_D206 
+      1       1       1       1       1       1       1       1       1       1 
+AP_D213 AP_D221 AP_D229 AP_D237 SR_D191 SR_D199 SR_D207 SR_D215 AP_D183 AP_D191 
+      1       1       1       1       1       1       1       1       1       1 
+AP_D199 AP_D207 AP_D214 AP_D222 AP_D230 AP_D238 SR_D192 SR_D200 SR_D208 SR_D216 
+      1       1       1       1       1       1       1       1       1       1 
+AP_D184 AP_D192 AP_D200 AP_D208 AP_D215 AP_D223 AP_D231 AP_D239 SR_D193 SR_D201 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D209 AP_D185 AP_D193 AP_D201 AP_D209 AP_D216 AP_D224 AP_D232 SR_D194 SR_D202 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D210 AP_D186 AP_D194 AP_D202 AP_D210 AP_D217 AP_D225 AP_D233 SR_D195 SR_D203 
+      1       1       1       1       1       1       1       1       1       1 
+SR_D211 AP_D187 AP_D195 AP_D203 AP_D218 AP_D226 AP_D234 SR_D196 SR_D204 SR_D212 
+      1       1       1       1       1       1       1       1       1       1 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cell_counts <span class="ot">&lt;-</span> diversity_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample_data</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(DNA_ID, avg_cells_per_ml)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">all</span>(cell_counts<span class="sc">$</span>DNA_ID <span class="sc">==</span> <span class="fu">colnames</span>(picrust_rel))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cell_vector <span class="ot">&lt;-</span> cell_counts<span class="sc">$</span>avg_cells_per_ml</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>picrust_abs <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">t</span>(picrust_rel) <span class="sc">*</span> cell_vector)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">all</span>(<span class="fu">colSums</span>(picrust_abs) <span class="sc">==</span> cell_counts<span class="sc">$</span>avg_cells_per_ml)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>abs_round <span class="ot">&lt;-</span> <span class="fu">round</span>(picrust_abs)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mode</span>(abs_round) <span class="ot">&lt;-</span> <span class="st">"integer"</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(abs_round) <span class="sc">-</span> <span class="fu">as.integer</span>(cell_counts<span class="sc">$</span>avg_cells_per_ml)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>SR_D104 SR_D112 SR_D120 SR_D127 SR_D135 SR_D143 SR_D151 SR_D158 SR_D166 SR_D174 
+     23      64     -29      13      24       4      29     -36      65     -41 
+SR_D182 SR_D097 SR_D105 SR_D113 SR_D121 SR_D128 SR_D136 SR_D144 SR_D152 SR_D159 
+     21     -39       5     -11       6      19     125     -98      29      -6 
+SR_D167 SR_D175 SR_D183 SR_D098 SR_D106 SR_D114 SR_D122 SR_D129 SR_D137 SR_D145 
+    -57     -79     -25      17       3      90      28      -4      10     127 
+SR_D153 SR_D160 SR_D168 SR_D176 SR_D184 SR_D099 SR_D107 SR_D115 SR_D123 SR_D130 
+    -82      71      12     -35      -3      37      21      28       4     -17 
+SR_D138 SR_D146 SR_D154 SR_D161 SR_D169 SR_D177 SR_D185 SR_D100 SR_D108 SR_D116 
+      0     152    -112     -64      41      47      19      93     -33     -70 
+SR_D124 SR_D131 SR_D139 SR_D147 SR_D155 SR_D162 SR_D170 SR_D178 SR_D186 SR_D101 
+    -51     -40      56      85      -5      41       3    -206     -56      23 
+SR_D109 SR_D117 SR_D125 SR_D132 SR_D140 SR_D148 SR_D156 SR_D163 SR_D171 SR_D179 
+     -9     -12     -13      -7      -1    -104      -5      21     -66     -51 
+SR_D187 SR_D102 SR_D110 SR_D118 SR_D126 SR_D133 SR_D141 SR_D149 SR_D157 SR_D164 
+     -7       9     -58     -76      11     -37      23      16      77      96 
+SR_D172 SR_D180 SR_D188 SR_D103 SR_D111 SR_D119 SR_D134 SR_D142 SR_D150 SR_D165 
+     55      27     -27      13      44      74      63       8     -15      56 
+SR_D173 SR_D181 AP_D180 AP_D188 AP_D196 AP_D204 AP_D211 AP_D219 AP_D227 AP_D235 
+     12     -58      15     -18      46     -55     -41      23      33    -352 
+SR_D189 SR_D197 SR_D205 SR_D213 AP_D181 AP_D189 AP_D197 AP_D205 AP_D212 AP_D220 
+      7      64      62       1     -78      18     -58    -198      46     -32 
+AP_D228 AP_D236 SR_D190 SR_D198 SR_D206 SR_D214 AP_D182 AP_D190 AP_D198 AP_D206 
+     72      24      24      12      45    -191     -32      23     -37     -24 
+AP_D213 AP_D221 AP_D229 AP_D237 SR_D191 SR_D199 SR_D207 SR_D215 AP_D183 AP_D191 
+     52    -117     -98     -56     -32     -26     141     -14      50      19 
+AP_D199 AP_D207 AP_D214 AP_D222 AP_D230 AP_D238 SR_D192 SR_D200 SR_D208 SR_D216 
+     92     -31       4      14      -8     -14      99     -81    -118      63 
+AP_D184 AP_D192 AP_D200 AP_D208 AP_D215 AP_D223 AP_D231 AP_D239 SR_D193 SR_D201 
+     81       2     -66       7      58     111     104      21     -36     -15 
+SR_D209 AP_D185 AP_D193 AP_D201 AP_D209 AP_D216 AP_D224 AP_D232 SR_D194 SR_D202 
+     76      39     157     -35      42       1     -40     -12      23      27 
+SR_D210 AP_D186 AP_D194 AP_D202 AP_D210 AP_D217 AP_D225 AP_D233 SR_D195 SR_D203 
+     19     -91     -74     -31      52     -54      11       5      13      79 
+SR_D211 AP_D187 AP_D195 AP_D203 AP_D218 AP_D226 AP_D234 SR_D196 SR_D204 SR_D212 
+    104      48     -63     102      39      41     -38     130       6      60 </code></pre>
+</div>
+</div>
+<p>I’m okay with that amount of count changes, considering we’re well into the millions!</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>dropped_physeq <span class="ot">&lt;-</span> diversity_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_taxa</span>(<span class="sc">!</span>ASV <span class="sc">%in%</span> dropped_asvs)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>abs_physeq <span class="ot">&lt;-</span> <span class="fu">phyloseq</span>(<span class="fu">otu_table</span>(abs_round, <span class="at">taxa_are_rows =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>         <span class="fu">phy_tree</span>(dropped_physeq),</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>         <span class="fu">tax_table</span>(dropped_physeq),</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">sample_data</span>(dropped_physeq))</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(abs_physeq, <span class="at">file =</span> <span class="st">"data/08_Count_Normalization/abs_physeq.RData"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+</body></html>

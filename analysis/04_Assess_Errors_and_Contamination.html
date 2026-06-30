@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.3.450">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Augustus Pendleton">
+<meta name="dcterms.date" content="2025-01-03">
+
+<title>Assess Errors and Contamination</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="04_Assess_Errors_and_Contamination_files/libs/clipboard/clipboard.min.js"></script>
+<script src="04_Assess_Errors_and_Contamination_files/libs/quarto-html/quarto.js"></script>
+<script src="04_Assess_Errors_and_Contamination_files/libs/quarto-html/popper.min.js"></script>
+<script src="04_Assess_Errors_and_Contamination_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="04_Assess_Errors_and_Contamination_files/libs/quarto-html/anchor.min.js"></script>
+<link href="04_Assess_Errors_and_Contamination_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="04_Assess_Errors_and_Contamination_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="04_Assess_Errors_and_Contamination_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="04_Assess_Errors_and_Contamination_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="04_Assess_Errors_and_Contamination_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#goals-of-our-pre-processing-file" id="toc-goals-of-our-pre-processing-file" class="nav-link active" data-scroll-target="#goals-of-our-pre-processing-file">Goals of our Pre-Processing File</a>
+  <ul class="collapse">
+  <li><a href="#load-packages-and-functions" id="toc-load-packages-and-functions" class="nav-link" data-scroll-target="#load-packages-and-functions">Load Packages and Functions</a></li>
+  <li><a href="#load-the-data" id="toc-load-the-data" class="nav-link" data-scroll-target="#load-the-data">Load the data!</a></li>
+  </ul></li>
+  <li><a href="#add-metadata-to-physeq" id="toc-add-metadata-to-physeq" class="nav-link" data-scroll-target="#add-metadata-to-physeq">Add metadata to physeq</a></li>
+  <li><a href="#remove-unnecessary-taxa" id="toc-remove-unnecessary-taxa" class="nav-link" data-scroll-target="#remove-unnecessary-taxa">Remove unnecessary taxa</a>
+  <ul class="collapse">
+  <li><a href="#remove-control-samples" id="toc-remove-control-samples" class="nav-link" data-scroll-target="#remove-control-samples">Remove Control samples</a></li>
+  </ul></li>
+  <li><a href="#evaluating-reverse-complements" id="toc-evaluating-reverse-complements" class="nav-link" data-scroll-target="#evaluating-reverse-complements">Evaluating reverse complements</a></li>
+  <li><a href="#evaluate-the-sequencing-depth" id="toc-evaluate-the-sequencing-depth" class="nav-link" data-scroll-target="#evaluate-the-sequencing-depth">Evaluate the Sequencing Depth</a></li>
+  <li><a href="#evaluating-accuracy" id="toc-evaluating-accuracy" class="nav-link" data-scroll-target="#evaluating-accuracy">Evaluating Accuracy</a></li>
+  <li><a href="#remove-asvs-too-rare-to-be-trustworthy" id="toc-remove-asvs-too-rare-to-be-trustworthy" class="nav-link" data-scroll-target="#remove-asvs-too-rare-to-be-trustworthy">Remove ASVs too rare to be trustworthy</a></li>
+  <li><a href="#save-preprocessed-phyloseq" id="toc-save-preprocessed-phyloseq" class="nav-link" data-scroll-target="#save-preprocessed-phyloseq">Save preprocessed phyloseq!</a></li>
+  <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information">Session Information</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Assess Errors and Contamination</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Augustus Pendleton </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">January 3, 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+</header>
+
+<section id="goals-of-our-pre-processing-file" class="level1">
+<h1>Goals of our Pre-Processing File</h1>
+<p>We will work here in this document to remove any unncessary ASVs or samples, such as:</p>
+<ol type="1">
+<li>Mitochondria ASVs.</li>
+<li>Chloroplast ASVs.<br>
+</li>
+<li>Deal with the controls:
+<ol type="a">
+<li>ASVs found in the controls.<br>
+</li>
+<li>Control samples themselves.<br>
+</li>
+</ol></li>
+<li>Mock ASVs/Mock Community.<br>
+</li>
+<li>Samples that have too few reads for reasonable ecological analysis.</li>
+</ol>
+<section id="load-packages-and-functions" class="level2">
+<h2 class="anchored" data-anchor-id="load-packages-and-functions">Load Packages and Functions</h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load Packages</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(phyloseq, Biostrings, dada2, microViz, tidyverse, <span class="at">install =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">write_bib</span>(<span class="at">file =</span> <span class="st">"data/04_Assess_Errors_and_Contamination/packages.bib"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"code/R/plotting_aesthetics.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="load-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="load-the-data">Load the data!</h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load in the raw_phyloseq data from DADA2_workflow.Rmd</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/03_Assign_Taxonomy/raw_physeq.RData"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>raw_physeq</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>phyloseq-class experiment-level object
+otu_table()   OTU Table:         [ 36599 taxa and 186 samples ]
+tax_table()   Taxonomy Table:    [ 36599 taxa by 9 taxonomic ranks ]</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/02_Generate_ASVs/track_df_final.RData"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+</section>
+<section id="add-metadata-to-physeq" class="level1">
+<h1>Add metadata to physeq</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sample_data</span>(raw_physeq) <span class="ot">&lt;-</span> track_df_final</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="remove-unnecessary-taxa" class="level1">
+<h1>Remove unnecessary taxa</h1>
+<p>We will need to remove the ASVs that are mitochondria or chloroplast</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Make a new phyloseq object without the mitochondria, chloroplast or mock community</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>noMitoChloroCJMock_physeq <span class="ot">&lt;-</span> </span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  raw_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Remove the mitochondria ASVs.  #NOTE THERE WAS A TYPO HERE IN CLASS! </span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_taxa</span>(Family <span class="sc">!=</span> <span class="st">"Mitochondria"</span> <span class="sc">|</span> <span class="fu">is.na</span>(Family)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Remove the chloroplast ASVs </span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_taxa</span>( Order <span class="sc">!=</span><span class="st">"Chloroplast"</span> <span class="sc">|</span> <span class="fu">is.na</span>(Order)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># # remove the mock community and its ASVs </span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># prune_samples(!sample_names(.) %in% c("Zymo_Mock"), .) %&gt;%</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Now we will remove any ASVs of count 0</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prune_taxa</span>(<span class="fu">taxa_sums</span>(.) <span class="sc">&gt;</span> <span class="dv">0</span>, .)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's take a look </span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>noMitoChloroCJMock_physeq</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>phyloseq-class experiment-level object
+otu_table()   OTU Table:         [ 34064 taxa and 186 samples ]
+sample_data() Sample Data:       [ 186 samples by 8 sample variables ]
+tax_table()   Taxonomy Table:    [ 34064 taxa by 9 taxonomic ranks ]</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># How many taxa have we removed so far? </span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>num_ASVs_rm <span class="ot">&lt;-</span> <span class="fu">ntaxa</span>(raw_physeq) <span class="sc">-</span> <span class="fu">ntaxa</span>(noMitoChloroCJMock_physeq)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"We removed "</span>, num_ASVs_rm, <span class="st">" ASVs"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>We removed  2535  ASVs</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Proportion of original data maintained</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>prop_ASV_rm <span class="ot">&lt;-</span> <span class="dv">100</span><span class="sc">*</span> <span class="fu">ntaxa</span>(noMitoChloroCJMock_physeq)<span class="sc">/</span><span class="fu">ntaxa</span>(raw_physeq)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"We retained "</span>, prop_ASV_rm, <span class="st">"% of taxa"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>We retained  93.07358 % of taxa</code></pre>
+</div>
+</div>
+<section id="remove-control-samples" class="level2">
+<h2 class="anchored" data-anchor-id="remove-control-samples">Remove Control samples</h2>
+<p>Next, we will need to remove ASVs that seem to be contamination based on our controls</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#3. Control samples.  </span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a vector with the control samples </span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>control_samples <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"PCR_Blanks"</span>, <span class="st">"SR_D096"</span>, <span class="st">"SR_D217"</span>, <span class="st">"AP_D154"</span>, <span class="st">"PCR_Blank"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Which taxa are in the control samples? </span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>control_physeq <span class="ot">&lt;-</span> </span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  noMitoChloroCJMock_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Identify control samples</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_samples</span>(., (DNA_ID <span class="sc">%in%</span> control_samples)) <span class="sc">%&gt;%</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># make sure to remove the ASVs that were not in the controls </span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prune_taxa</span>(<span class="fu">taxa_sums</span>(.) <span class="sc">&gt;</span> <span class="dv">0</span>, .)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Check out the phyloseq object </span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>control_physeq</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>phyloseq-class experiment-level object
+otu_table()   OTU Table:         [ 7 taxa and 5 samples ]
+sample_data() Sample Data:       [ 5 samples by 8 sample variables ]
+tax_table()   Taxonomy Table:    [ 7 taxa by 9 taxonomic ranks ]</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># vector of control ASVs</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>control_ASVs <span class="ot">&lt;-</span> </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(control_physeq<span class="sc">@</span>tax_table)<span class="sc">$</span>ASV</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the abundance of control ASVs across the 4 samples </span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>control_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_bar</span>(., <span class="st">"ASV"</span>, <span class="at">fill =</span> <span class="st">"ASV"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/rm-controls-1.png" class="img-fluid figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the abundance of control ASVs across the 4 samples </span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>control_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_bar</span>(., <span class="st">"ASV"</span>, <span class="at">fill =</span> <span class="st">"DNA_ID"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/rm-controls-2.png" class="img-fluid figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a> <span class="co"># Make a phyloseq object with only the control ASVs in it </span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a> controlASVs_physeq <span class="ot">&lt;-</span> </span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>   noMitoChloroCJMock_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>   <span class="fu">subset_taxa</span>(., ASV <span class="sc">%in%</span> control_ASVs)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a> <span class="co"># Check it out</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a> controlASVs_physeq</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>phyloseq-class experiment-level object
+otu_table()   OTU Table:         [ 7 taxa and 186 samples ]
+sample_data() Sample Data:       [ 186 samples by 8 sample variables ]
+tax_table()   Taxonomy Table:    [ 7 taxa by 9 taxonomic ranks ]</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a> <span class="co"># Let's take a look at the plot </span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  controlASVs_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>   <span class="fu">ps_mutate</span>(<span class="at">Sample_or_Control =</span> <span class="fu">ifelse</span>(DNA_ID<span class="sc">%in%</span>control_samples, <span class="st">"Control"</span>,<span class="st">"Sample"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>   <span class="fu">plot_bar</span>(., <span class="st">"Sample_or_Control"</span>, <span class="at">fill=</span><span class="st">"Sample_or_Control"</span>)<span class="sc">+</span> </span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>ASV, <span class="at">scales =</span> <span class="st">"free"</span>) <span class="sc">+</span> </span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>   <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"All Control ASV Abundance in Samples vs Controls"</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/rm-controls-3.png" class="img-fluid figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hmm - these are ASVs that are quite abundant in our samples!</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># I think we should remove these three ASVs:</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>asvs_to_remove <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ASV_29502"</span>, <span class="st">"ASV_35838"</span>, <span class="st">"ASV_8480"</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>noMitoChloroCJMock_physeq<span class="sc">@</span>tax_table <span class="sc">%&gt;%</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ASV <span class="sc">%in%</span> asvs_to_remove)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                ASV  Kingdom           Phylum               Class
+ASV_8480   ASV_8480 Bacteria Actinobacteriota      Actinobacteria
+ASV_29502 ASV_29502 Bacteria   Fusobacteriota       Fusobacteriia
+ASV_35838 ASV_35838 Bacteria   Proteobacteria Gammaproteobacteria
+                        Order               Family         Genus  Species
+ASV_8480  Propionibacteriales Propionibacteriaceae Cutibacterium     &lt;NA&gt;
+ASV_29502     Fusobacteriales     Leptotrichiaceae  Leptotrichia buccalis
+ASV_35838     Pseudomonadales    Marinobacteraceae  Marinobacter     &lt;NA&gt;
+                                                                                                                                                                                                                                                                ASVseqs
+ASV_8480  TACGTAGGGTGCGAGCGTTGTCCGGATTTATTGGGCGTAAAGGGCTCGTAGGTGGTTGATCGCGTCGGAAGTGTAATCTTGGGGCTTAACCCTGAGCGTGCTTTCGATACGGGTTGACTTGAGGAAGGTAGGGGAGAATGGAATTCCTGGTGGAGCGGTGGAATGCGCAGATATCAGGAGGAACACCAGTGGCGAAGGCGGTTCTCTGGGCCTTTCCTGACGCTGAGGAGCGAAAGCGTGGGGAGCGAACAGG
+ASV_29502 TACGTATGTCGCAAGCGTTATCCGGAATTATTGGGCATAAAGGGCATCTAGGCGGCCAGACAAGTCTGGGGTGAAAACTTGCGGCTCAACCGCAAGCCTGCCCTGGAAACTGTTTGGCTAGAGTGCTGGAGAGGTGGACGGAACTGCACGAGTAGAGGTGAAATTCGTAGATATGTGCAGGAATGCCGATGATGAAGATAGTTCACTGGACGGTAACTGACGCTGAAGTGCGAAAGCTGGGGGAGCGAACAGG
+ASV_35838 TACGGAGGGTGCAAGCGTTAATCGGAATTACTGGGCGTAAAGCGCGCGTAGGTGGTTAGGTAAGCGAGATGTGAAAGCCCCGGGCTTAACCTGGGAACGGCATTTCGAACTGTCTGACTAGAGTGTGGTAGAGGGTAGTGGAATTTCCTGTGTAGCGGTGAAATGCGTAGATATAGGAAGGAACACCAGTGGCGAAGGCGGCTACCTGGACCAACACTGACACTGAGGTGCGAAAGCGTGGGGAGCAAACAGG</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>noCONTROLSMitoChloroCJMock_physeq <span class="ot">&lt;-</span> </span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  noMitoChloroCJMock_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_taxa</span>(., <span class="sc">!</span>(ASV <span class="sc">%in%</span> asvs_to_remove))<span class="sc">%&gt;%</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Now remove control samples</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_samples</span>(., (<span class="sc">!</span>DNA_ID <span class="sc">%in%</span> control_samples)) <span class="sc">%&gt;%</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Remove ASVs with 0 counts. </span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prune_taxa</span>(<span class="fu">taxa_sums</span>(.) <span class="sc">&gt;</span> <span class="dv">0</span>, .) </span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Check out the phyloseq object </span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>noCONTROLSMitoChloroCJMock_physeq</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>phyloseq-class experiment-level object
+otu_table()   OTU Table:         [ 34061 taxa and 181 samples ]
+sample_data() Sample Data:       [ 181 samples by 8 sample variables ]
+tax_table()   Taxonomy Table:    [ 34061 taxa by 9 taxonomic ranks ]</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># After filtering we have removed a total of how many ASVs? </span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>total_ASVs_rm <span class="ot">&lt;-</span> <span class="fu">ntaxa</span>(raw_physeq) <span class="sc">-</span> <span class="fu">ntaxa</span>(noCONTROLSMitoChloroCJMock_physeq)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>total_ASVs_rm</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2538</code></pre>
+</div>
+</div>
+<p><strong>Removing ASVs!</strong></p>
+<ul>
+<li><p>There were 36599 ASVs in our raw physeq</p></li>
+<li><p>A total of 2538 were removed in our filtering steps.</p></li>
+<li><p>Now, we have a total of 34061</p></li>
+</ul>
+</section>
+</section>
+<section id="evaluating-reverse-complements" class="level1">
+<h1>Evaluating reverse complements</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pull out Taxa Table</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>tax_table <span class="ot">&lt;-</span> <span class="fu">tax_table</span>(noCONTROLSMitoChloroCJMock_physeq) <span class="sc">%&gt;%</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Grab ASV Sequences and Names</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>asv_names <span class="ot">&lt;-</span> tax_table<span class="sc">$</span>ASV</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>asv_seqs <span class="ot">&lt;-</span> tax_table<span class="sc">$</span>ASVseqs</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>asv_rev_comp <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">nrow=</span><span class="fu">length</span>(asv_seqs), <span class="at">ncol =</span> <span class="fu">length</span>(asv_seqs)) <span class="co"># Create empty comparison matrix</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(asv_rev_comp) <span class="ot">&lt;-</span> asv_names</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(asv_rev_comp) <span class="ot">&lt;-</span> asv_names</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>asv_dna <span class="ot">&lt;-</span> <span class="fu">DNAStringSet</span>(asv_seqs) <span class="co"># Convert sequences to Biostrings</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>asv_rev_dna <span class="ot">&lt;-</span> <span class="fu">reverseComplement</span>(asv_dna) <span class="co"># Construct reverse complement</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(asv_seqs)){ <span class="co"># For each asv sequence...</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>  match_vec <span class="ot">&lt;-</span> asv_dna[i] <span class="sc">==</span> asv_rev_dna <span class="co"># Compare it to the reverse complement of every other sequence...</span></span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>  asv_rev_comp[,i] <span class="ot">&lt;-</span> match_vec <span class="co"># Write that logical vector as a new column </span></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"For"</span>,<span class="fu">sum</span>(asv_rev_comp) <span class="sc">/</span> <span class="dv">2</span>,<span class="st">"ASVs, the reverse complement will need to be removed"</span>) <span class="co"># Find how many TRUEs (matches) we have, divide by 2 because each pair occurs twice</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>For 0 ASVs, the reverse complement will need to be removed</code></pre>
+</div>
+</div>
+<p>Awesome, no reverse complements in our data!</p>
+</section>
+<section id="evaluate-the-sequencing-depth" class="level1">
+<h1>Evaluate the Sequencing Depth</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calcuate the sum of the seqs in each sample</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>seqSums_df <span class="ot">&lt;-</span> </span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  noCONTROLSMitoChloroCJMock_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">otu_table</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Take the sum of each column of the ASV matrix </span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colSums</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="at">var =</span> <span class="st">"DNA_ID"</span>)</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Fix column name in 2nd column </span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(seqSums_df)[<span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="st">"TotalSeqs"</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>seqSums_df_meta <span class="ot">&lt;-</span> seqSums_df <span class="sc">%&gt;%</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(track_df_final)</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot it </span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a><span class="co"># histogram plot </span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>seqSums_df_meta <span class="sc">%&gt;%</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> TotalSeqs)) <span class="sc">+</span> </span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">50</span>) <span class="sc">+</span> </span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Histogram of Raw Sequence Counts per sample"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>min <span class="ot">&lt;-</span> <span class="fu">min</span>(seqSums_df<span class="sc">$</span>TotalSeqs)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>total_reads <span class="ot">&lt;-</span> <span class="fu">sum</span>(seqSums_df<span class="sc">$</span>TotalSeqs)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>min_sample <span class="ot">&lt;-</span> seqSums_df<span class="sc">$</span>DNA_ID[seqSums_df<span class="sc">$</span>TotalSeqs<span class="sc">==</span>min]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The minimum sequencing depth is 4.2822^{4}reads in sample SR_D195</p>
+</section>
+<section id="evaluating-accuracy" class="level1">
+<h1>Evaluating Accuracy</h1>
+<p>I compare which ASVs I observe in our mock sequencing compared to which ASVs should be present</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the mock commmunity </span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>mock_physeq <span class="ot">&lt;-</span> noCONTROLSMitoChloroCJMock_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_samples</span>(.,(DNA_ID<span class="sc">==</span><span class="st">"Zymo_Mock"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prune_taxa</span>(<span class="fu">taxa_sums</span>(.) <span class="sc">&gt;</span> <span class="dv">0</span>, .)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tax_table</span>(mock_physeq)[,<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>] <span class="co"># Look at what taxa are there</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Taxonomy Table:     [17 taxa by 8 taxonomic ranks]:
+          ASV         Kingdom    Phylum           Class                
+ASV_83    "ASV_83"    "Bacteria" "Firmicutes"     "Bacilli"            
+ASV_132   "ASV_132"   "Bacteria" "Firmicutes"     "Bacilli"            
+ASV_167   "ASV_167"   "Bacteria" "Proteobacteria" "Gammaproteobacteria"
+ASV_173   "ASV_173"   "Bacteria" "Firmicutes"     "Bacilli"            
+ASV_178   "ASV_178"   "Bacteria" "Firmicutes"     "Bacilli"            
+ASV_189   "ASV_189"   "Bacteria" "Proteobacteria" "Gammaproteobacteria"
+ASV_194   "ASV_194"   "Bacteria" "Firmicutes"     "Bacilli"            
+ASV_223   "ASV_223"   "Bacteria" "Proteobacteria" "Gammaproteobacteria"
+ASV_605   "ASV_605"   "Bacteria" "Proteobacteria" "Gammaproteobacteria"
+ASV_7637  "ASV_7637"  "Bacteria" NA               NA                   
+ASV_10550 "ASV_10550" "Bacteria" NA               NA                   
+ASV_15474 "ASV_15474" "Bacteria" NA               NA                   
+ASV_22444 "ASV_22444" NA         NA               NA                   
+ASV_25243 "ASV_25243" "Bacteria" NA               NA                   
+ASV_29287 "ASV_29287" "Bacteria" NA               NA                   
+ASV_29288 "ASV_29288" "Bacteria" NA               NA                   
+ASV_29289 "ASV_29289" "Bacteria" NA               NA                   
+          Order              Family               Genus                 
+ASV_83    "Lactobacillales"  "Lactobacillaceae"   "Limosilactobacillus" 
+ASV_132   "Lactobacillales"  "Listeriaceae"       "Listeria"            
+ASV_167   "Enterobacterales" "Enterobacteriaceae" "Escherichia-Shigella"
+ASV_173   "Staphylococcales" "Staphylococcaceae"  "Staphylococcus"      
+ASV_178   "Bacillales"       "Bacillaceae"        "Bacillus"            
+ASV_189   "Enterobacterales" "Enterobacteriaceae" "Salmonella"          
+ASV_194   "Lactobacillales"  "Enterococcaceae"    "Enterococcus"        
+ASV_223   "Pseudomonadales"  "Pseudomonadaceae"   "Pseudomonas"         
+ASV_605   "Enterobacterales" "Enterobacteriaceae" "Salmonella"          
+ASV_7637  NA                 NA                   NA                    
+ASV_10550 NA                 NA                   NA                    
+ASV_15474 NA                 NA                   NA                    
+ASV_22444 NA                 NA                   NA                    
+ASV_25243 NA                 NA                   NA                    
+ASV_29287 NA                 NA                   NA                    
+ASV_29288 NA                 NA                   NA                    
+ASV_29289 NA                 NA                   NA                    
+          Species   
+ASV_83    NA        
+ASV_132   NA        
+ASV_167   NA        
+ASV_173   NA        
+ASV_178   NA        
+ASV_189   NA        
+ASV_194   NA        
+ASV_223   NA        
+ASV_605   "enterica"
+ASV_7637  NA        
+ASV_10550 NA        
+ASV_15474 NA        
+ASV_22444 NA        
+ASV_25243 NA        
+ASV_29287 NA        
+ASV_29288 NA        
+ASV_29289 NA        </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>otu_matrix <span class="ot">&lt;-</span> <span class="fu">otu_table</span>(mock_physeq) <span class="sc">%&gt;%</span> <span class="fu">as.matrix</span>() <span class="co"># Will use this matrix later</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"DADA2 inferred"</span>, <span class="fu">ntaxa</span>(mock_physeq), <span class="st">"ASVs present in the Mock Community."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>DADA2 inferred 17 ASVs present in the Mock Community.</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Who are they in the mock community? </span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>mock_seqs <span class="ot">&lt;-</span> <span class="fu">tax_table</span>(mock_physeq) <span class="sc">%&gt;%</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ASV, ASVseqs)</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="do">#### Compare our ASVs from the mock community to the reference fasta!</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>mock_reference <span class="ot">&lt;-</span> <span class="fu">getSequences</span>(<span class="st">"data/04_Assess_Errors_and_Contamination/mock_amplicons.fasta"</span>)</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>matches <span class="ot">&lt;-</span> mock_seqs <span class="sc">%&gt;%</span></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Match =</span> <span class="fu">any</span>(<span class="fu">grepl</span>(ASVseqs, mock_reference))) <span class="co"># Check each asv to the mock references</span></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>match_asv <span class="ot">&lt;-</span> matches <span class="sc">%&gt;%</span></span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Match) <span class="sc">%&gt;%</span></span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(ASV) <span class="co"># Pull out asvs that did match reference</span></span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>nonmatch_asv <span class="ot">&lt;-</span> matches <span class="sc">%&gt;%</span></span>
+<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>Match) <span class="sc">%&gt;%</span></span>
+<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(ASV) <span class="co"># Pull out asvs that didn't match reference</span></span>
+<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a>total_mock_reads <span class="ot">&lt;-</span> <span class="fu">sum</span>(otu_matrix)</span>
+<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a>matched_reads <span class="ot">&lt;-</span> <span class="fu">sum</span>(otu_matrix[match_asv])</span>
+<span id="cb33-25"><a href="#cb33-25" aria-hidden="true" tabindex="-1"></a>err_reads <span class="ot">&lt;-</span> <span class="fu">sum</span>(otu_matrix[nonmatch_asv])</span>
+<span id="cb33-26"><a href="#cb33-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-27"><a href="#cb33-27" aria-hidden="true" tabindex="-1"></a>top_err_reads <span class="ot">&lt;-</span> <span class="fu">max</span>(otu_matrix[nonmatch_asv])</span>
+<span id="cb33-28"><a href="#cb33-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-29"><a href="#cb33-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-30"><a href="#cb33-30" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"DADA2 inferred "</span>, <span class="fu">length</span>(nonmatch_asv), <span class="st">"erroneous ASVs out of the mock community"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>DADA2 inferred  8 erroneous ASVs out of the mock community</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>err_rate <span class="ot">&lt;-</span> err_reads<span class="sc">/</span>total_mock_reads</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Erroneous matches represented "</span>, <span class="dv">100</span><span class="sc">*</span> err_rate, <span class="st">"% of total reads in the mock"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Erroneous matches represented  0.03426914 % of total reads in the mock</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>max_nonmatch <span class="ot">&lt;-</span> top_err_reads <span class="sc">/</span> total_mock_reads</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>otu_matrix[match_asv]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OTU Table:          [9 taxa and 1 samples]
+                     taxa are rows
+        Zymo_Mock
+ASV_83      74875
+ASV_132     42737
+ASV_167     34113
+ASV_173     33399
+ASV_178     32773
+ASV_189     28604
+ASV_194     27993
+ASV_223     21237
+ASV_605      4728</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>otu_matrix[nonmatch_asv]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OTU Table:          [8 taxa and 1 samples]
+                     taxa are rows
+          Zymo_Mock
+ASV_7637         49
+ASV_10550        25
+ASV_15474        11
+ASV_22444         5
+ASV_25243         4
+ASV_29287         3
+ASV_29288         3
+ASV_29289         3</code></pre>
+</div>
+</div>
+<p>There were 8 erroneous ASVs inferred, with no taxonomy assigned below Bacteria. They also don’t look anything like the other mock sequences. Our error rate was pretty good at 0.0342691%. The largest number of reads for an erroneous ASV was 49 reads, which corresponded to a relative abundance of 0.0163028%. This makes me a little uneasy that some rare ASVs shouldn’t be trusted. Other MiSeq data from these ponds showed less diversity, ~10,000 ASVs, so some of these erroneous ASVs could be from our deeper sequencing depth and binned quality scores. That said, deeper sequencing depth should allow us to find more ASVs overall, so it’s reasonable that we will have more ASVs in this dataset. Overall, we’re going to enter into a grey area in terms of how many ASVs we want to maintain.</p>
+<p>So we’re gonna test some combinations of prevalence and abundance that will give us a little more confidence if we do want to work with some rare taxa.</p>
+</section>
+<section id="remove-asvs-too-rare-to-be-trustworthy" class="level1">
+<h1>Remove ASVs too rare to be trustworthy</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>max_abund <span class="ot">&lt;-</span> noCONTROLSMitoChloroCJMock_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">otu_table</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">apply</span>(<span class="dv">1</span>,max) </span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">reads =</span> max_abund), <span class="fu">aes</span>(<span class="at">x =</span> reads)) <span class="sc">+</span> </span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span> </span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/check-max-abundance-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">reads =</span> max_abund), <span class="fu">aes</span>(<span class="at">x =</span> reads)) <span class="sc">+</span> </span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span> </span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">10</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/check-max-abundance-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Most taxa are very rare - this makes sense! The question is what prevalence cut-off do we want to use?</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>otu_matrix <span class="ot">&lt;-</span> <span class="fu">otu_table</span>(noCONTROLSMitoChloroCJMock_physeq) <span class="sc">%&gt;%</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.matrix</span>()</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rowSums</span>( otu_matrix <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">samples_observed =</span> .) <span class="sc">%&gt;%</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> samples_observed)) <span class="sc">+</span> </span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/check-prevalence-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>prev_vector <span class="ot">&lt;-</span> <span class="fu">rowSums</span>( otu_matrix <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>prev_vector <span class="sc">%&gt;%</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">samples_observed =</span> .) <span class="sc">%&gt;%</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> samples_observed)) <span class="sc">+</span> </span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span> </span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">10</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/check-prevalence-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>WOW - half of our ASVs are only observed in a single sample!</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">names</span>(max_abund) <span class="sc">==</span> <span class="fu">names</span>(prev_vector)))</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="fu">expand.grid</span>(<span class="fu">c</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">10</span>), <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">Min_Abund =</span> Var1, <span class="at">Min_Samples =</span> Var2) <span class="sc">%&gt;%</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>()<span class="sc">%&gt;%</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ASVs =</span> <span class="fu">sum</span>(max_abund <span class="sc">&gt;=</span> Min_Abund <span class="sc">&amp;</span> prev_vector <span class="sc">&gt;=</span> Min_Samples)) <span class="sc">%&gt;%</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Min_Abund, <span class="at">y =</span> Min_Samples,</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">label =</span> ASVs, <span class="at">fill =</span> ASVs)) <span class="sc">+</span> </span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span> </span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="fu">aes</span>(<span class="at">color =</span> ASVs <span class="sc">&gt;</span> <span class="dv">13000</span>), <span class="at">show.legend =</span> <span class="cn">FALSE</span>)  <span class="sc">+</span></span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"inferno"</span>) <span class="sc">+</span> </span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"white"</span>,<span class="st">"black"</span>)) <span class="sc">+</span> </span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/prevalence-vs-abundance-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">names</span>(<span class="fu">taxa_sums</span>(noCONTROLSMitoChloroCJMock_physeq))<span class="sc">==</span><span class="fu">names</span>(max_abund)))</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="fu">expand.grid</span>(<span class="fu">c</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">10</span>), <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">Min_Abund =</span> Var1, <span class="at">Min_Samples =</span> Var2) <span class="sc">%&gt;%</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>()<span class="sc">%&gt;%</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ASVs =</span> <span class="fu">sum</span>(<span class="fu">taxa_sums</span>(noCONTROLSMitoChloroCJMock_physeq)[max_abund <span class="sc">&gt;=</span> Min_Abund <span class="sc">&amp;</span> prev_vector <span class="sc">&gt;=</span> Min_Samples])<span class="sc">/</span><span class="fu">sum</span>(<span class="fu">taxa_sums</span>(noCONTROLSMitoChloroCJMock_physeq)),</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">ASVs =</span> <span class="fu">round</span>(ASVs, <span class="dv">4</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Min_Abund, <span class="at">y =</span> Min_Samples,</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">label =</span> ASVs, <span class="at">fill =</span> ASVs)) <span class="sc">+</span> </span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>() <span class="sc">+</span> </span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="fu">aes</span>(<span class="at">color =</span> ASVs <span class="sc">&gt;</span> .<span class="dv">99</span>), <span class="at">show.legend =</span> <span class="cn">FALSE</span>)  <span class="sc">+</span></span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"inferno"</span>) <span class="sc">+</span> </span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"white"</span>,<span class="st">"black"</span>)) <span class="sc">+</span> </span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/prevalence-vs-abundance-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>So this is hard - where do we draw the line? Recognizing that this is ultimately arbitrary, I’m going to go with a minimum prevalence of 3 or more samples, and a minimum observed abundance of 5 reads. That way, we’ll retain 99.01% of total reads in the dataset, and 11,185 ASVs.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>nonrare_taxa <span class="ot">&lt;-</span> <span class="fu">taxa_names</span>(noCONTROLSMitoChloroCJMock_physeq)[max_abund <span class="sc">&gt;=</span> <span class="dv">5</span> <span class="sc">&amp;</span> prev_vector <span class="sc">&gt;=</span> <span class="dv">3</span>]</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>preprocessed_physeq <span class="ot">&lt;-</span> noCONTROLSMitoChloroCJMock_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_taxa</span>(ASV <span class="sc">%in%</span> nonrare_taxa) <span class="sc">%&gt;%</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_taxa</span>(<span class="sc">!</span>(ASV <span class="sc">%in%</span> nonmatch_asv)) <span class="sc">%&gt;%</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_samples</span>(.,(DNA_ID<span class="sc">!=</span><span class="st">"Zymo_Mock"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prune_taxa</span>(<span class="fu">taxa_sums</span>(.) <span class="sc">&gt;</span> <span class="dv">0</span>, .) </span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>preprocessed_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">otu_table</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">apply</span>(<span class="dv">1</span>,max) <span class="sc">%&gt;%</span></span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">reads =</span> .) <span class="sc">%&gt;%</span></span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> reads)) <span class="sc">+</span> </span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span> </span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/04_Assess_Errors_and_Contamination/remove-rare-asvs-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="save-preprocessed-phyloseq" class="level1">
+<h1>Save preprocessed phyloseq!</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(preprocessed_physeq, <span class="at">file =</span> <span class="st">"data/04_Assess_Errors_and_Contamination/preprocessed_physeq.RData"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="session-information" class="level1">
+<h1>Session Information</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducibility</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">session_info</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.2.1 (2022-06-23)
+ os       Rocky Linux 9.4 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       America/New_York
+ date     2025-01-03
+ pandoc   3.1.1 @ /usr/lib/rstudio-server/bin/quarto/bin/tools/ (via rmarkdown)
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ ! package              * version   date (UTC) lib source
+ P ade4                   1.7-22    2023-02-06 [?] CRAN (R 4.2.1)
+ P ape                    5.8       2024-04-11 [?] CRAN (R 4.2.1)
+   Biobase                2.58.0    2022-11-01 [1] Bioconductor
+   BiocGenerics         * 0.44.0    2022-11-01 [1] Bioconductor
+ P BiocManager            1.30.25   2024-08-28 [?] CRAN (R 4.2.1)
+   BiocParallel           1.32.6    2023-03-17 [1] Bioconductor
+ P biomformat             1.26.0    2022-11-01 [?] Bioconductor
+ P Biostrings           * 2.70.3    2024-03-13 [?] Bioconductor 3.18 (R 4.2.1)
+   bitops                 1.0-9     2024-10-03 [1] CRAN (R 4.2.1)
+ P cachem                 1.1.0     2024-05-16 [?] CRAN (R 4.2.1)
+ P cli                    3.6.2     2023-12-11 [?] CRAN (R 4.2.1)
+ P cluster                2.1.3     2022-03-28 [?] CRAN (R 4.2.1)
+ P codetools              0.2-18    2020-11-04 [?] CRAN (R 4.2.1)
+   colorspace             2.1-1     2024-07-26 [1] CRAN (R 4.2.1)
+ P crayon                 1.5.3     2024-06-20 [?] CRAN (R 4.2.1)
+   dada2                * 1.26.0    2022-11-01 [1] Bioconductor
+ P data.table             1.16.4    2024-12-06 [?] CRAN (R 4.2.1)
+   DelayedArray           0.24.0    2022-11-01 [1] Bioconductor
+   deldir                 2.0-4     2024-02-28 [1] CRAN (R 4.2.1)
+ P devtools               2.4.5     2022-10-11 [?] CRAN (R 4.2.1)
+ P digest                 0.6.37    2024-08-19 [?] CRAN (R 4.2.1)
+ P dplyr                * 1.1.4     2023-11-17 [?] CRAN (R 4.2.1)
+ P ellipsis               0.3.2     2021-04-29 [?] CRAN (R 4.2.1)
+ P evaluate               1.0.1     2024-10-10 [?] CRAN (R 4.2.1)
+ P fansi                  1.0.6     2023-12-08 [?] CRAN (R 4.2.1)
+   farver                 2.1.2     2024-05-13 [1] CRAN (R 4.2.1)
+ P fastmap                1.2.0     2024-05-15 [?] CRAN (R 4.2.1)
+ P forcats              * 1.0.0     2023-01-29 [?] CRAN (R 4.2.1)
+ P foreach                1.5.2     2022-02-02 [?] CRAN (R 4.2.1)
+ P fs                     1.6.5     2024-10-30 [?] CRAN (R 4.2.1)
+ P generics               0.1.3     2022-07-05 [?] CRAN (R 4.2.1)
+   GenomeInfoDb         * 1.34.9    2023-02-02 [1] Bioconductor
+   GenomeInfoDbData       1.2.9     2024-12-14 [1] Bioconductor
+   GenomicAlignments      1.34.1    2023-03-09 [1] Bioconductor
+   GenomicRanges          1.50.2    2022-12-16 [1] Bioconductor
+   ggplot2              * 3.5.1     2024-04-23 [1] CRAN (R 4.2.1)
+ P glue                   1.8.0     2024-09-30 [?] CRAN (R 4.2.1)
+   gtable                 0.3.6     2024-10-25 [1] CRAN (R 4.2.1)
+ P hms                    1.1.3     2023-03-21 [?] CRAN (R 4.2.1)
+ P htmltools              0.5.8.1   2024-04-04 [?] CRAN (R 4.2.1)
+ P htmlwidgets            1.6.4     2023-12-06 [?] CRAN (R 4.2.1)
+ P httpuv                 1.6.15    2024-03-26 [?] CRAN (R 4.2.1)
+   hwriter                1.3.2.1   2022-04-08 [1] CRAN (R 4.2.1)
+ P igraph                 2.1.2     2024-12-07 [?] CRAN (R 4.2.1)
+   interp                 1.1-6     2024-01-26 [1] CRAN (R 4.2.1)
+   IRanges              * 2.32.0    2022-11-01 [1] Bioconductor
+ P iterators              1.0.14    2022-02-05 [?] CRAN (R 4.2.1)
+   jpeg                   0.1-10    2022-11-29 [1] CRAN (R 4.2.1)
+ P jsonlite               1.8.9     2024-09-20 [?] CRAN (R 4.2.1)
+ P knitr                  1.49      2024-11-08 [?] CRAN (R 4.2.1)
+   labeling               0.4.3     2023-08-29 [1] CRAN (R 4.2.1)
+ P later                  1.4.1     2024-11-27 [?] CRAN (R 4.2.1)
+ P lattice                0.20-45   2021-09-22 [?] CRAN (R 4.2.1)
+   latticeExtra           0.6-30    2022-07-04 [1] CRAN (R 4.2.1)
+ P lifecycle              1.0.4     2023-11-07 [?] CRAN (R 4.2.1)
+ P lubridate            * 1.9.4     2024-12-08 [?] CRAN (R 4.2.1)
+ P magrittr               2.0.3     2022-03-30 [?] CRAN (R 4.2.1)
+ P MASS                   7.3-57    2022-04-22 [?] CRAN (R 4.2.1)
+ P Matrix                 1.6-5     2024-01-11 [?] CRAN (R 4.2.1)
+   MatrixGenerics         1.10.0    2022-11-01 [1] Bioconductor
+   matrixStats            1.4.1     2024-09-08 [1] CRAN (R 4.2.1)
+ P memoise                2.0.1     2021-11-26 [?] CRAN (R 4.2.1)
+ P mgcv                   1.8-40    2022-03-29 [?] CRAN (R 4.2.1)
+   microViz             * 0.12.6    2025-01-02 [1] https://david-barnett.r-universe.dev (R 4.2.1)
+ P mime                   0.12      2021-09-28 [?] CRAN (R 4.2.1)
+ P miniUI                 0.1.1.1   2018-05-18 [?] CRAN (R 4.2.1)
+ P multtest               2.54.0    2022-11-01 [?] Bioconductor
+   munsell                0.5.1     2024-04-01 [1] CRAN (R 4.2.1)
+ P NatParksPalettes     * 0.2.0     2022-10-09 [?] CRAN (R 4.2.1)
+ P nlme                   3.1-157   2022-03-25 [?] CRAN (R 4.2.1)
+ P pacman                 0.5.1     2019-03-11 [?] CRAN (R 4.2.1)
+ P permute                0.9-7     2022-01-27 [?] CRAN (R 4.2.1)
+ P phyloseq             * 1.46.0    2023-10-24 [?] Bioconductor
+ P pillar                 1.9.0     2023-03-22 [?] CRAN (R 4.2.1)
+ P pkgbuild               1.4.5     2024-10-28 [?] CRAN (R 4.2.1)
+ P pkgconfig              2.0.3     2019-09-22 [?] CRAN (R 4.2.1)
+ P pkgload                1.4.0     2024-06-28 [?] CRAN (R 4.2.1)
+   plyr                   1.8.9     2023-10-02 [1] CRAN (R 4.2.1)
+   png                    0.1-8     2022-11-29 [1] CRAN (R 4.2.1)
+ P profvis                0.4.0     2024-09-20 [?] CRAN (R 4.2.1)
+ P promises               1.3.2     2024-11-28 [?] CRAN (R 4.2.1)
+ P purrr                * 1.0.2     2023-08-10 [?] CRAN (R 4.2.1)
+ P R6                     2.5.1     2021-08-19 [?] CRAN (R 4.2.1)
+   RColorBrewer           1.1-3     2022-04-03 [1] CRAN (R 4.2.1)
+ P Rcpp                 * 1.0.13-1  2024-11-02 [?] CRAN (R 4.2.1)
+   RcppParallel           5.1.9     2024-08-19 [1] CRAN (R 4.2.1)
+   RCurl                  1.98-1.16 2024-07-11 [1] CRAN (R 4.2.1)
+ P readr                * 2.1.5     2024-01-10 [?] CRAN (R 4.2.1)
+ P remotes                2.5.0     2024-03-17 [?] CRAN (R 4.2.1)
+   renv                   1.0.3     2023-09-19 [1] CRAN (R 4.2.1)
+   reshape2               1.4.4     2020-04-09 [1] CRAN (R 4.2.1)
+ P rhdf5                  2.42.1    2023-04-07 [?] Bioconductor
+ P rhdf5filters           1.10.1    2023-03-24 [?] Bioconductor
+ P Rhdf5lib               1.20.0    2022-11-01 [?] Bioconductor
+ P rlang                  1.1.4     2024-06-04 [?] CRAN (R 4.2.1)
+ P rmarkdown              2.29      2024-11-04 [?] CRAN (R 4.2.1)
+   Rsamtools              2.14.0    2022-11-01 [1] Bioconductor
+ P rstudioapi             0.17.1    2024-10-22 [?] CRAN (R 4.2.1)
+   S4Vectors            * 0.36.2    2023-02-26 [1] Bioconductor
+   scales                 1.3.0     2023-11-28 [1] CRAN (R 4.2.1)
+ P sessioninfo            1.2.2     2021-12-06 [?] CRAN (R 4.2.1)
+ P shiny                  1.10.0    2024-12-14 [?] CRAN (R 4.2.1)
+   ShortRead              1.56.1    2022-11-18 [1] Bioconductor
+ P stringi                1.8.4     2024-05-06 [?] CRAN (R 4.2.1)
+ P stringr              * 1.5.1     2023-11-14 [?] CRAN (R 4.2.1)
+   SummarizedExperiment   1.28.0    2022-11-01 [1] Bioconductor
+ P survival               3.3-1     2022-03-03 [?] CRAN (R 4.2.1)
+ P tibble               * 3.2.1     2023-03-20 [?] CRAN (R 4.2.1)
+ P tidyr                * 1.3.1     2024-01-24 [?] CRAN (R 4.2.1)
+ P tidyselect             1.2.1     2024-03-11 [?] CRAN (R 4.2.1)
+ P tidyverse            * 2.0.0     2023-02-22 [?] CRAN (R 4.2.1)
+ P timechange             0.3.0     2024-01-18 [?] CRAN (R 4.2.1)
+ P tzdb                   0.4.0     2023-05-12 [?] CRAN (R 4.2.1)
+ P urlchecker             1.0.1     2021-11-30 [?] CRAN (R 4.2.1)
+ P usethis                3.1.0     2024-11-26 [?] CRAN (R 4.2.1)
+ P utf8                   1.2.4     2023-10-22 [?] CRAN (R 4.2.1)
+ P vctrs                  0.6.5     2023-12-01 [?] CRAN (R 4.2.1)
+ P vegan                  2.6-8     2024-08-28 [?] CRAN (R 4.2.1)
+   viridisLite            0.4.2     2023-05-02 [1] CRAN (R 4.2.1)
+ P wacolors             * 0.3.1     2022-03-01 [?] CRAN (R 4.2.1)
+ P withr                  3.0.2     2024-10-28 [?] CRAN (R 4.2.1)
+ P xfun                   0.49      2024-10-31 [?] CRAN (R 4.2.1)
+ P xtable                 1.8-4     2019-04-21 [?] CRAN (R 4.2.1)
+   XVector              * 0.38.0    2022-11-01 [1] Bioconductor
+ P yaml                   2.3.10    2024-07-26 [?] CRAN (R 4.2.1)
+   zlibbioc               1.44.0    2022-11-01 [1] Bioconductor
+
+ [1] /local/workdir/arp277/AAI_PondStratification_2023/renv/library/R-4.2/x86_64-pc-linux-gnu
+ [2] /home/arp277/.cache/R/renv/sandbox/R-4.2/x86_64-pc-linux-gnu/55a30a3c
+
+ P ── Loaded and on-disk path mismatch.
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+</body></html>

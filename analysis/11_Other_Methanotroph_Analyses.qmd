@@ -1,0 +1,405 @@
+---
+title: "Other_Methanotroph_Analyses" 
+author: "Augustus Pendleton"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+knitr: 
+  opts_chunk: 
+    fig.path: ../figures/11_Other_Methanotroph_Analyses/
+editor_options: 
+  chunk_output_type: console
+---
+
+# Goals of this document
+
+# Load Data and Packages
+
+```{r load-packages}
+
+pacman::p_load(phyloseq,vegan, readxl, patchwork, tidyverse)
+
+source("code/R/plotting_aesthetics.R")
+
+methanotrophs <- read_csv("data/09_Functional_Prediction/all_methanotrophs.csv")
+
+```
+
+Some stats on frequency and amounts
+
+```{r Methanotroph_Supp_A, fig.width = 16, fig.height = 6}
+
+methanotrophs %>%
+  filter(OTU == "ASV_61") %>%
+  filter (OTU == "ASV_61", Depth == "Bottom") %>%
+  select(Abundance, Station_ID, Depth, Date, treatment) %>%
+  count(Abundance > 0, treatment) %>%
+  mutate(n / 30)
+
+methanotrophs %>%
+  filter (OTU == "ASV_61", Depth == "Bottom") %>%
+  select(Abundance, Station_ID, Depth, Date, treatment) %>%
+  arrange(treatment, Date) %>% 
+  group_by(Station_ID, treatment) %>%
+  summarize(max(Abundance)) %>%
+  ungroup() %>%
+  group_by(treatment) %>%
+  summarize(mean(`max(Abundance)`))
+
+
+p1 <- methanotrophs %>%
+  filter (OTU == "ASV_61", Depth == "Bottom") %>%
+  ggplot(aes(x = Date, y = Abundance, group = Station_ID, color = treatment, linetype = treatment)) + 
+  geom_line() + 
+  scale_y_log10(labels = scales::unit_format(unit = "K", scale = 1e-3), limits = c(10, 6e5), breaks = c(1e2, 1e3, 1e4, 1e5, 5e5)) + 
+  labs(x = "Date", y = expression(ASV_61~mL^{-1})) +
+            scale_linetype_manual(values = c(
+              "Control" = "solid",
+              "Windscreen" = "dashed",
+              "Circulator" = "dotted")) +
+            scale_color_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            scale_fill_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            theme_classic(base_size = 16) +
+            geom_vline(xintercept = as.POSIXct(c("2023-06-20", "2023-08-17"), tz = "UTC"),
+                       linetype = "dotted", color = "grey20", linewidth = 0.8) +
+            theme(
+              legend.position = "none",
+              axis.text.x = element_text(angle = 0, hjust = 1, size = 18),
+              axis.text.y = element_text(size = 18))
+
+p2<- methanotrophs %>%
+  filter (OTU != "ASV_61", Depth == "Bottom", Family == "Methylococcaceae") %>%
+  group_by(Sample_ID, Station_ID, treatment, Date) %>%
+  summarize(Abundance = sum(Abundance)) %>%
+  ggplot(aes(x = Date, y = Abundance, group = Station_ID, color = treatment, linetype = treatment)) + 
+  geom_line() + 
+  scale_y_log10(labels = scales::unit_format(unit = "K", scale = 1e-3), limits = c(10, 6e5), breaks = c(1e2, 1e3, 1e4, 1e5, 5e5)) + 
+  labs(x = "Date", y = expression(Other~Methylococcaceae~mL^{-1})) +
+            scale_linetype_manual(values = c(
+              "Control" = "solid",
+              "Windscreen" = "dashed",
+              "Circulator" = "dotted")) +
+            scale_color_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            scale_fill_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            theme_classic(base_size = 16) +
+            geom_vline(xintercept = as.POSIXct(c("2023-06-20", "2023-08-17"), tz = "UTC"),
+                       linetype = "dotted", color = "grey20", linewidth = 0.8) +
+            theme(
+              legend.position = "none",
+              axis.text.x = element_text(angle = 0, hjust = 1, size = 18),
+              axis.text.y = element_text(size = 18))
+
+p3 <- methanotrophs %>%
+  filter (OTU != "ASV_61", Depth == "Bottom", Family == "Methylomonadaceae") %>%
+  group_by(Sample_ID, Station_ID, treatment, Date) %>%
+  summarize(Abundance = sum(Abundance)) %>%
+  ggplot(aes(x = Date, y = Abundance, group = Station_ID, color = treatment, linetype = treatment)) + 
+  geom_line() + 
+  scale_y_log10(labels = scales::unit_format(unit = "K", scale = 1e-3), limits = c(10, 6e5), breaks = c(1e2, 1e3, 1e4, 1e5, 5e5)) + 
+  labs(x = "Date", y = expression(Methylomonadaceae~mL^{-1})) +
+            scale_linetype_manual(values = c(
+              "Control" = "solid",
+              "Windscreen" = "dashed",
+              "Circulator" = "dotted")) +
+            scale_color_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            scale_fill_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            theme_classic(base_size = 16) +
+            geom_vline(xintercept = as.POSIXct(c("2023-06-20", "2023-08-17"), tz = "UTC"),
+                       linetype = "dotted", color = "grey20", linewidth = 0.8) +
+            theme(
+              legend.position = "none",
+              axis.text.x = element_text(angle = 0, hjust = 1, size = 18),
+              axis.text.y = element_text(size = 18))
+
+p1 + p2 + p3 +
+  plot_layout(nrow = 1)
+
+```
+
+# Reading in data
+
+```{r}
+
+## Load & Format Data ####
+raw_gas <- read_excel("data/11_Other_Methanotroph_Analyses/gas_data/r_ready_gases.xlsx")
+
+clean_gas <- raw_gas %>%
+  mutate(Date = as.Date(date),
+         Depth = str_to_title(depth),
+         ch4 = ifelse(ch4 < 0, 0, ch4),
+         co2 = ifelse(co2 < 0, 0, co2),
+         n2o = ifelse(n2o < 0, 0, n2o)) %>%
+  select(Station_ID = pond, Depth, Date, ch4:pn2o)
+
+```
+
+# Attaching gas data to methanotroph data
+
+```{r}
+
+microbe_dates <- methanotrophs %>%
+  select(Station_ID, Date) %>%
+  unique()
+
+gas_dates <- clean_gas %>%
+  select(Station_ID, Date) %>%
+  unique()
+
+close_join_less <- microbe_dates %>%
+  left_join(gas_dates,
+            by = join_by(Station_ID, closest(Date <= Date))) %>%
+  rename(Mic_Date = Date.x, Gas_less = Date.y)
+
+close_join_greater <- microbe_dates %>%
+  left_join(gas_dates,
+            by = join_by(Station_ID, closest(Date >= Date)))%>%
+  rename(Mic_Date = Date.x, Gas_more = Date.y)
+
+all_join <- inner_join(close_join_less, close_join_greater)
+
+eq_dates <- all_join %>%
+  filter(Mic_Date == Gas_less | Mic_Date == Gas_more) %>%
+  select(Mic_Date, Closest_Gas_Date = Gas_less) %>%
+  unique()
+
+decisions <- all_join %>%
+  filter(!(Mic_Date == Gas_less | Mic_Date == Gas_more)) %>%
+  mutate(ld = abs(Gas_less - Mic_Date),
+         gd = abs(Gas_more - Mic_Date),
+         Choice = case_when(ld == gd ~ "TIE",
+                            ld < gd  ~ "Gas_less",
+                            ld > gd ~ "Gas_more",
+                            TRUE ~ "TEST"))
+
+decisions %>%
+  filter(Choice == "TEST")
+# Okay good
+
+decisions %>%
+  filter(Choice == "TIE")
+# Also simplifies things
+
+decisions %>%
+  mutate(Closest_Gas_Date = case_when(Choice == "Gas_less" ~ Gas_less, 
+                                      TRUE ~Gas_more)) %>%
+  select(Station_ID, Mic_Date, Closest_Gas_Date) %>%
+  count(Mic_Date, Closest_Gas_Date)
+
+# Okay, and the closest date isn't pond specific
+
+gas_indices <- 
+  decisions %>%
+  mutate(Closest_Gas_Date = case_when(Choice == "Gas_less" ~ Gas_less, 
+                                      TRUE ~Gas_more)) %>%
+  select(Station_ID, Mic_Date, Closest_Gas_Date) %>%
+  count(Mic_Date, Closest_Gas_Date) %>%
+  select(-n) %>%
+  rbind(eq_dates) %>%
+  arrange(Mic_Date) %>%
+  mutate(date_index = seq(1:n()))
+  
+gas_indexed <- clean_gas %>%
+  left_join(gas_indices, by = c("Date" = "Closest_Gas_Date")) %>% 
+  select(-Mic_Date, -Date) %>%
+  filter(!is.na(date_index)) %>%
+  group_by(Station_ID, Depth, date_index) %>%
+  summarize(across(ch4:pn2o, .fns = mean))
+
+
+methanotrophs %>%
+  group_by(Station_ID, Date, Depth, treatment, avg_cells_per_ml) %>%
+  summarize(sum_abund = sum(Abundance)) %>%
+  mutate(perc = sum_abund / avg_cells_per_ml) %>% arrange(desc(perc))
+
+meth_gas <- methanotrophs %>%
+  group_by(Station_ID, Date, Depth, treatment) %>%
+  summarize(sum_abund = sum(Abundance)) %>%
+  ungroup() %>%
+  left_join(gas_indices,
+            by = c("Date" = "Mic_Date")) %>%
+  left_join(gas_indexed)
+
+
+
+
+meth_for_join <- meth_gas %>%
+  select(Station_ID, Date, Depth, Methanotrophs = sum_abund)
+
+```
+
+# Bringing in Sonde oxygen
+
+```{r}
+
+sonde_raw <- read_csv("data/06_Organize_Metadata/NSF_mixing2023_Eureka_Compiled - Sheet1.csv")
+
+sonde_raw %>%
+  pull(date) %>% unique()
+
+check_dates <- sonde_raw %>%
+  mutate(date_format = case_when(str_starts(date, "2023") ~ "ymd",
+                                 str_ends(date, "2023") ~ "mdy",
+                                 str_ends(date, "/23") ~ "mdy",
+                                 TRUE ~ "ERROR")) %>%
+  separate_wider_delim(time, delim = ":", names = c("Hour","Minute", "Second")) %>%
+    mutate(Hour = case_when(`am/pm` == "PM"& as.numeric(Hour<=11) ~ as.character(as.numeric(Hour) + 12),
+                            TRUE ~ Hour))
+
+check_dates %>%
+  filter(date_format == "ERROR")
+
+sonde_good_dates <- check_dates %>%
+  mutate(Date = case_when(date_format == "ymd" ~ ymd(date),
+                          date_format == "mdy" ~ mdy(date)),
+         datetime_str = paste0(Date, " ", Hour,":",Minute,":",Second),
+         datetime = parse_date_time(datetime_str, format("%Y-%m-%d %H:%M:%S")))
+
+
+
+sonde_good_dates$date %>% unique() %>% length()
+sonde_good_dates$Date %>% unique() %>% length()
+sonde_good_dates %>% filter(is.na(datetime))
+
+sonde_good_dates %>%
+  select(temp_c, do_perc, ph, pond, depth, Date, datetime) %>%
+  filter(!is.na(depth)) %>%
+  mutate(new_depth = as.numeric(depth)) %>% filter(is.na(new_depth))
+
+
+
+
+sonde_good_depth <- sonde_good_dates %>%
+  filter(!is.na(depth)) %>%
+  mutate(depth = as.numeric(str_remove(depth, " ")),
+         year_date = yday(Date)) %>%
+  select(temp_c:depth, Date, datetime, year_date)
+
+sonde_good_depth$Date %>% unique()
+
+deeps <- sonde_good_depth %>%
+  group_by(pond, Date, year_date) %>%
+  slice_max(n =3, order_by =  depth) %>%
+  summarize(across(c(temp_c, do_mgl, ph, cond), .fns = ~mean(.x, na.rm = TRUE))) %>%
+  ungroup() %>%
+  mutate(Depth = "Bottom")
+
+
+shallows <- sonde_good_depth %>%
+  group_by(pond, Date, year_date) %>%
+  slice_min(n =3, order_by =  depth) %>%
+  summarize(across(c(temp_c, do_mgl, ph, cond), .fns = ~mean(.x, na.rm = TRUE))) %>%
+  ungroup() %>%
+  mutate(Depth = "Surface")
+
+all_data <- rbind(deeps, shallows)
+
+outs <- c(99:271)
+
+inter_oxy_raw <- all_data %>%
+  ungroup() %>%
+  nest_by(pond, Depth) %>%
+  mutate(interpolates_oxy = list(approx(data$year_date, y = data$do_mgl, xout = outs, method = "linear")),
+         interpolates_temp = list(approx(data$year_date, y = data$temp_c, xout = outs, method = "linear")),
+         interpolates_ph = list(approx(data$year_date, y = data$ph, xout = outs, method = "linear")),
+         interpolates_cond = list(approx(data$year_date, y = data$cond, xout = outs, method = "linear")),
+         ydays = list(interpolates_oxy$x),
+         inter_oxy = list(interpolates_oxy$y),
+         inter_temp = list(interpolates_temp$y),
+         inter_ph = list(interpolates_ph$y),
+         inter_cond = list(interpolates_cond$y)
+         ) 
+
+full_interoxy <- data.frame(Yday = unlist(inter_oxy_raw$ydays),
+           Oxy = unlist(inter_oxy_raw$inter_oxy),
+           Temp = unlist(inter_oxy_raw$inter_temp),
+           PH = unlist(inter_oxy_raw$inter_ph),
+           Cond = unlist(inter_oxy_raw$inter_cond),
+           Station_ID = as.character(rep(inter_oxy_raw$pond, each = 173)),
+           Depth = as.character(rep(inter_oxy_raw$Depth, each = 173)))
+
+
+
+
+
+
+oxy_for_join <- full_interoxy %>%
+  mutate(Date = strptime(paste("2023", Yday), format="%Y %j"),
+         Date = as_date(Date),
+         Station_ID = as.numeric(Station_ID)) %>%
+  select(-Yday)
+
+```
+
+
+```{r Methanotroph_Supp_D, fig.width = 6, fig.height = 6}
+library(ggside)
+
+meth_gas %>%
+  left_join(oxy_for_join) %>%
+  ggplot(aes(x = Oxy, y = ch4 )) + 
+  geom_point(aes(color = sum_abund, size = sum_abund, shape = Depth)) + 
+  scale_y_log10() + 
+  guides(size = "none") + 
+  scale_color_distiller(palette = "Spectral", labels = scales::unit_format(unit = "K", scale = 1e-3), breaks = c(1e5, 3e5,5e5)) +
+  labs(color = "Methanotrophs", y = "Methane (uM)", x = "Dissolved Oxygen (mg/L)", fill = "Treatment") + 
+  geom_xsidedensity(aes(fill = treatment), color = NA, alpha = 0.5, show.legend = FALSE) + 
+  geom_ysidedensity(aes(fill = treatment), color = NA, alpha = 0.5, show.legend = TRUE) + 
+  scale_fill_manual(values = mix_colors) +
+  theme(ggside.axis.text = element_blank(),
+        aspect.ratio = 1)
+
+```
+
+# PERMANOVA
+
+## Load Data
+
+```{r load-data}
+
+load("data/08_Count_Normalization/abs_physeq.RData")
+
+```
+
+
+## Subset Methanotrophs
+```{r subset-methanotrophs}
+# Subset just methanotrophs
+methanotroph_physeq <- 
+  abs_physeq %>%
+  subset_taxa(Family %in% c("Methylomonadaceae", "Methylococcaceae") | Genus == "Methylocystis") 
+
+# inspect
+methanotroph_physeq
+
+```
+
+```{r Methanotroph_Supp_PERMANOVA}
+# Bray-Curtis Dissimiliarty
+bc_dist <- phyloseq::distance(methanotroph_physeq, method = "bray", binary = FALSE)
+
+adonis2(bc_dist ~ Date_Collected * treatment * Station_ID * Depth, 
+        data = data.frame(sample_data(methanotroph_physeq)), 
+        by = "terms")
+
+```
+
+
+
+
+

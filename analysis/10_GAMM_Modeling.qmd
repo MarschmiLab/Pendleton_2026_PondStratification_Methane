@@ -1,0 +1,542 @@
+---
+title: "GAMM Modeling" 
+author: "Augustus Pendleton"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+knitr: 
+  opts_chunk: 
+    fig.path: ../figures/10_GAMM_Modeling/
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r bottom_total}
+
+# Load Packages ------------------------------------------------------------
+      library(tidyverse)      
+      library(mgcv)
+      library(emmeans)
+      library(ggplot2)
+      library(dplyr)
+
+source("code/R/plotting_aesthetics.R")
+
+sum_meth1 <- read_csv("data/09_Functional_Prediction/summarized_methanotrophs.csv")
+
+sum_meth2 <- 
+  sum_meth1 %>%
+  group_by(DateTime, treatment, Station_ID, Depth) %>%
+  summarize(methanotrophs = sum(Sum_Abund)) %>%
+  ungroup()
+
+sum_meth2 %>%
+  group_by(treatment, Station_ID) %>%
+  summarize(max_troph = max(methanotrophs)) %>%
+  arrange(treatment, max_troph)
+```
+
+
+```{r Methanotroph_Supp_C, fig.width = 5, fig.height = 5}
+
+sum_meth2 %>%
+  mutate(Date = as.Date(DateTime)) %>%
+  select(Station_ID, Date, Depth, methanotrophs) %>%
+  pivot_wider(names_from = Depth, values_from = methanotrophs) %>%
+  ggplot(aes(x = log10(Bottom), y = log10(Surface))) + 
+  geom_point() + 
+  labs(x = expression(bold(Bottom~Log[10]*"("*Methanotrophs~mL^{-1}*")")),
+       y = expression(bold(Surface~Log[10]*"("*Methanotrophs~mL^{-1}*")"))) + 
+  ggpubr::stat_cor(method = "spearman")
+
+```
+
+
+
+```{r asv61}
+
+meth1 <- read_csv("data/09_Functional_Prediction/all_methanotrophs.csv")
+
+meth2 <- 
+  meth1 %>%
+  filter(OTU == "ASV_61") %>%
+  group_by(DateTime, treatment, Station_ID, Depth) %>%
+  summarize(methanotrophs = sum(Abundance)) %>%
+  ungroup()
+
+meth3 <- 
+  meth2 %>%
+  mutate(Date = as.Date(DateTime),
+         time_num = as.numeric(difftime(Date, min(Date), 
+                                                             units = "days")),
+         treatment = relevel(factor(treatment), ref = "Control"))
+
+
+meth_bott <- meth3 %>%
+  filter(Depth == "Bottom")
+
+gam_df_for_pred <- gam(log10(methanotrophs + 1) ~ 
+                treatment +
+                s(time_num, by = treatment, k = 10),
+              data = meth_bott,
+              method = "REML")
+
+gam_df_for_emms <- gam(log10(methanotrophs + 1) ~ 
+                treatment +
+                s(time_num, by = treatment, k = 10) + 
+                  s(Station_ID, bs = "re"),
+              data = meth_bott,
+              method = "REML")
+
+summary(gam_df_for_pred)
+anova(gam_df_for_pred)
+gam.check(gam_df_for_pred) 
+
+meth_bott$fit <- gam_df_for_pred$fitted.values
+
+ggplot(meth_bott, aes(x = time_num, y = fit, group = Station_ID, color = treatment)) + 
+  geom_line()
+
+
+time_seq <- seq(min(meth_bott$time_num), max(meth_bott$time_num), by = 1)
+          
+emms_time <- emmeans(gam_df_for_emms, ~ treatment | time_num,
+                               at = list(time_num = time_seq))
+
+
+
+pair_time <- contrast(emms_time, method = "pairwise", adjust = "bonferroni") #bonferroni sets a multiple comparison correction (multiplies each p-value by the number of tests)
+pair_time_df <- as.data.frame(pair_time)
+          
+          #Generate prediction curves from the GAMM modified data
+pond_treat <- meth_bott %>%
+  select(Station_ID, treatment) %>%
+  unique()
+
+pred_df <- pond_treat %>%
+  mutate(time_num = list(time_seq)) %>%
+  unnest(time_num)
+          
+pred <- predict(gam_df_for_pred,
+                          newdata = pred_df,
+                          se.fit = TRUE,
+                type = "response")   # tells mgcv to drop the RE smooth
+pred_df$fit <- pred$fit
+pred_df$se  <- pred$se.fit
+summary(pred_df)
+          
+          #compute pairwise treatment differences
+contrast_df <- as.data.frame(contrast(emms_time, method = "pairwise", adjust = "holm"))
+          
+cc_df <- contrast_df %>% filter(contrast == "Control - Circulator")
+          cw_df <- contrast_df %>% filter(contrast == "Control - Windscreen")
+          wc_df <- contrast_df %>% filter(contrast %in% c("Windscreen - Circulator",
+                                                          "Circulator - Windscreen"))
+          
+          #Add significance flag
+          cc_df <- cc_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          cw_df <- cw_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          wc_df <- wc_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          
+          # Convert time_num → POSIXct datetime (00:00:00)
+          start_date <- as.POSIXct(min(meth_bott$Date), tz = "UTC")
+          
+          pred_df$date <- start_date + pred_df$time_num * 86400
+          cc_df$date   <- start_date + cc_df$time_num * 86400
+          cw_df$date   <- start_date + cw_df$time_num * 86400
+          wc_df$date   <- start_date + wc_df$time_num * 86400
+          
+          
+          ##### Plot smooth curves + CI bands + significance bars ##
+          ### Significance bar position
+          y_min <- min(pred_df$fit - 2*pred_df$se, na.rm = TRUE)
+          
+          bar_height <- (max(pred_df$fit) - y_min) * -0.02
+          gap        <- (max(pred_df$fit) - y_min) * -0.03
+          
+          half_day <- 86400 / 2
+          
+          # significance rects
+          cc_rects <- cc_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap,  ymax = y_min + gap + bar_height)
+          
+          cw_rects <- cw_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap*2 + bar_height, ymax = y_min + gap*2 + bar_height*2)
+          
+          wc_rects <- wc_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap*3 + bar_height*2, ymax = y_min + gap*3 + bar_height*3)
+          
+          
+          ### PLOT GAMM curves + significance bars
+          plot_61 <- ggplot(pred_df, aes(x = date, y = 10 ^ fit, color = treatment, fill = treatment, linetype = treatment)) +
+            geom_ribbon(aes(ymin = 10^(fit - 2*se), ymax = 10^(fit + 2*se)), alpha = 0.15, color = NA) +
+            geom_line(size = 1.3) +
+            geom_rect(data = cc_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "#d62728", alpha = 1) +
+            geom_rect(data = cw_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "#1f77b4", alpha = 1) +
+            geom_rect(data = wc_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "darkorchid", alpha = 1) +
+            labs(y = expression(ASV_61~mL^{-1})) +
+            scale_y_log10(label = scales::unit_format(unit = "K", scale = 1e-3)) + 
+            scale_linetype_manual(values = c(
+              "Control" = "solid",
+              "Windscreen" = "dashed",
+              "Circulator" = "dotted")) +
+            scale_color_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            scale_fill_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            theme_classic(base_size = 16) +
+            geom_vline(xintercept = as.POSIXct(c("2023-06-20", "2023-08-17"), tz = "UTC"),
+                       linetype = "dotted", color = "grey20", linewidth = 0.8) +
+            theme(
+              legend.position = "none",
+              axis.title.x = element_blank(),
+              axis.text.x = element_text(angle = 0, hjust = 1, size = 18),
+              axis.text.y = element_text(size = 14),
+              axis.title.y = element_text(size = 18))
+
+
+         
+
+
+
+```
+
+```{r other_methylococcaceae}
+
+
+meth2 <- 
+  meth1 %>%
+  filter(OTU != "ASV_61") %>%
+  group_by(DateTime, treatment, Station_ID, Depth, Family) %>%
+  summarize(methanotrophs = sum(Abundance)) %>%
+  ungroup()
+
+meth3 <- 
+  meth2 %>%
+  filter(Family == "Methylococcaceae") %>%
+  mutate(Date = as.Date(DateTime),
+         time_num = as.numeric(difftime(Date, min(Date), 
+                                                             units = "days")),
+         treatment = relevel(factor(treatment), ref = "Control"))
+
+
+meth_bott <- meth3 %>%
+  filter(Depth == "Bottom")
+# NOTE: Gus you should think about splitting this by depth
+gam_df_for_pred <- gam(log10(methanotrophs + 1) ~ 
+                treatment +
+                s(time_num, by = treatment, k = 10),
+              data = meth_bott,
+              method = "REML")
+
+gam_df_for_emms <- gam(log10(methanotrophs + 1) ~ 
+                treatment +
+                s(time_num, by = treatment, k = 10) + 
+                  s(Station_ID, bs = "re"),
+              data = meth_bott,
+              method = "REML")
+
+summary(gam_df_for_pred)
+anova(gam_df_for_pred)
+gam.check(gam_df_for_pred) 
+
+meth_bott$fit <- gam_df_for_pred$fitted.values
+
+ggplot(meth_bott, aes(x = time_num, y = fit, group = Station_ID, color = treatment)) + 
+  geom_line()
+
+
+time_seq <- seq(min(meth_bott$time_num), max(meth_bott$time_num), by = 1)
+          
+emms_time <- emmeans(gam_df_for_emms, ~ treatment | time_num,
+                               at = list(time_num = time_seq))
+
+
+
+pair_time <- contrast(emms_time, method = "pairwise", adjust = "bonferroni") #bonferroni sets a multiple comparison correction (multiplies each p-value by the number of tests)
+pair_time_df <- as.data.frame(pair_time)
+          
+          #Generate prediction curves from the GAMM modified data
+pond_treat <- meth_bott %>%
+  select(Station_ID, treatment) %>%
+  unique()
+
+pred_df <- pond_treat %>%
+  mutate(time_num = list(time_seq)) %>%
+  unnest(time_num)
+          
+pred <- predict(gam_df_for_pred,
+                          newdata = pred_df,
+                          se.fit = TRUE,
+                type = "response")   # tells mgcv to drop the RE smooth
+pred_df$fit <- pred$fit
+pred_df$se  <- pred$se.fit
+summary(pred_df)
+          
+          #compute pairwise treatment differences
+contrast_df <- as.data.frame(contrast(emms_time, method = "pairwise", adjust = "holm"))
+          
+cc_df <- contrast_df %>% filter(contrast == "Control - Circulator")
+          cw_df <- contrast_df %>% filter(contrast == "Control - Windscreen")
+          wc_df <- contrast_df %>% filter(contrast %in% c("Windscreen - Circulator",
+                                                          "Circulator - Windscreen"))
+          
+          #Add significance flag
+          cc_df <- cc_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          cw_df <- cw_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          wc_df <- wc_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          
+          # Convert time_num → POSIXct datetime (00:00:00)
+          start_date <- as.POSIXct(min(meth_bott$Date), tz = "UTC")
+          
+          pred_df$date <- start_date + pred_df$time_num * 86400
+          cc_df$date   <- start_date + cc_df$time_num * 86400
+          cw_df$date   <- start_date + cw_df$time_num * 86400
+          wc_df$date   <- start_date + wc_df$time_num * 86400
+          
+          
+          ##### Plot smooth curves + CI bands + significance bars ##
+          ### Significance bar position
+          y_min <- min(pred_df$fit - 2*pred_df$se, na.rm = TRUE)
+          
+          bar_height <- (max(pred_df$fit) - y_min) * -0.02
+          gap        <- (max(pred_df$fit) - y_min) * -0.03
+          
+          half_day <- 86400 / 2
+          
+          # significance rects
+          cc_rects <- cc_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap,  ymax = y_min + gap + bar_height)
+          
+          cw_rects <- cw_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap*2 + bar_height, ymax = y_min + gap*2 + bar_height*2)
+          
+          wc_rects <- wc_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap*3 + bar_height*2, ymax = y_min + gap*3 + bar_height*3)
+          
+          
+          ### PLOT GAMM curves + significance bars
+          plot_mc <- ggplot(pred_df, aes(x = date, y = 10 ^ fit, color = treatment, fill = treatment, linetype = treatment)) +
+            geom_ribbon(aes(ymin = 10^(fit - 2*se), ymax = 10^(fit + 2*se)), alpha = 0.15, color = NA) +
+            geom_line(size = 1.3) +
+            geom_rect(data = cc_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "#d62728", alpha = 1) +
+            geom_rect(data = cw_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "#1f77b4", alpha = 1) +
+            geom_rect(data = wc_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "darkorchid", alpha = 1) +
+            labs(y = expression(Methylococcaceae~mL^{-1})) +
+            scale_y_log10(label = scales::unit_format(unit = "K", scale = 1e-3)) + 
+            scale_linetype_manual(values = c(
+              "Control" = "solid",
+              "Windscreen" = "dashed",
+              "Circulator" = "dotted")) +
+            scale_color_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            scale_fill_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            theme_classic(base_size = 16) +
+            geom_vline(xintercept = as.POSIXct(c("2023-06-20", "2023-08-17"), tz = "UTC"),
+                       linetype = "dotted", color = "grey20", linewidth = 0.8) +
+            theme(
+              legend.position = "none",
+              axis.title.x = element_blank(),
+              axis.text.x = element_text(angle = 0, hjust = 1, size = 18),
+              axis.text.y = element_text(size = 14),
+              axis.title.y = element_text(size = 18))
+
+
+
+
+
+```
+
+```{r methylomonadaceae}
+
+meth3 <- 
+  meth2 %>%
+  filter(Family == "Methylomonadaceae") %>%
+  mutate(Date = as.Date(DateTime),
+         time_num = as.numeric(difftime(Date, min(Date), 
+                                                             units = "days")),
+         treatment = relevel(factor(treatment), ref = "Control"))
+
+
+meth_bott <- meth3 %>%
+  filter(Depth == "Bottom")
+# NOTE: Gus you should think about splitting this by depth
+gam_df_for_pred <- gam(log10(methanotrophs + 1) ~ 
+                treatment +
+                s(time_num, by = treatment, k = 10),
+              data = meth_bott,
+              method = "REML")
+
+gam_df_for_emms <- gam(log10(methanotrophs + 1) ~ 
+                treatment +
+                s(time_num, by = treatment, k = 10) + 
+                  s(Station_ID, bs = "re"),
+              data = meth_bott,
+              method = "REML")
+
+summary(gam_df_for_pred)
+anova(gam_df_for_pred)
+gam.check(gam_df_for_pred) 
+
+meth_bott$fit <- gam_df_for_pred$fitted.values
+
+ggplot(meth_bott, aes(x = time_num, y = fit, group = Station_ID, color = treatment)) + 
+  geom_line()
+
+
+time_seq <- seq(min(meth_bott$time_num), max(meth_bott$time_num), by = 1)
+          
+emms_time <- emmeans(gam_df_for_emms, ~ treatment | time_num,
+                               at = list(time_num = time_seq))
+
+
+
+pair_time <- contrast(emms_time, method = "pairwise", adjust = "bonferroni") #bonferroni sets a multiple comparison correction (multiplies each p-value by the number of tests)
+pair_time_df <- as.data.frame(pair_time)
+          
+          #Generate prediction curves from the GAMM modified data
+pond_treat <- meth_bott %>%
+  select(Station_ID, treatment) %>%
+  unique()
+
+pred_df <- pond_treat %>%
+  mutate(time_num = list(time_seq)) %>%
+  unnest(time_num)
+          
+pred <- predict(gam_df_for_pred,
+                          newdata = pred_df,
+                          se.fit = TRUE,
+                type = "response")   # tells mgcv to drop the RE smooth
+pred_df$fit <- pred$fit
+pred_df$se  <- pred$se.fit
+summary(pred_df)
+          
+          #compute pairwise treatment differences
+contrast_df <- as.data.frame(contrast(emms_time, method = "pairwise", adjust = "holm"))
+          
+cc_df <- contrast_df %>% filter(contrast == "Control - Circulator")
+          cw_df <- contrast_df %>% filter(contrast == "Control - Windscreen")
+          wc_df <- contrast_df %>% filter(contrast %in% c("Windscreen - Circulator",
+                                                          "Circulator - Windscreen"))
+          
+          #Add significance flag
+          cc_df <- cc_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          cw_df <- cw_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          wc_df <- wc_df %>% mutate(sig = ifelse(p.value < 0.05, "sig", "ns"))
+          
+          # Convert time_num → POSIXct datetime (00:00:00)
+          start_date <- as.POSIXct(min(meth_bott$Date), tz = "UTC")
+          
+          pred_df$date <- start_date + pred_df$time_num * 86400
+          cc_df$date   <- start_date + cc_df$time_num * 86400
+          cw_df$date   <- start_date + cw_df$time_num * 86400
+          wc_df$date   <- start_date + wc_df$time_num * 86400
+          
+          
+          ##### Plot smooth curves + CI bands + significance bars ##
+          ### Significance bar position
+          y_min <- min(pred_df$fit - 2*pred_df$se, na.rm = TRUE)
+          
+          bar_height <- (max(pred_df$fit) - y_min) * -0.02
+          gap        <- (max(pred_df$fit) - y_min) * -0.03
+          
+          half_day <- 86400 / 2
+          
+          # significance rects
+          cc_rects <- cc_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap,  ymax = y_min + gap + bar_height)
+          
+          cw_rects <- cw_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap*2 + bar_height, ymax = y_min + gap*2 + bar_height*2)
+          
+          wc_rects <- wc_df %>%
+            filter(sig == "sig") %>%
+            mutate(xmin = date - half_day, xmax = date + half_day,
+                   ymin = y_min + gap*3 + bar_height*2, ymax = y_min + gap*3 + bar_height*3)
+          
+          
+          ### PLOT GAMM curves + significance bars
+          plot_mm <- ggplot(pred_df, aes(x = date, y = 10 ^ fit, color = treatment, fill = treatment, linetype = treatment)) +
+            geom_ribbon(aes(ymin = 10^(fit - 2*se), ymax = 10^(fit + 2*se)), alpha = 0.15, color = NA) +
+            geom_line(size = 1.3) +
+            geom_rect(data = cc_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "#d62728", alpha = 1) +
+            geom_rect(data = cw_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "#1f77b4", alpha = 1) +
+            geom_rect(data = wc_rects,
+                      aes(xmin = xmin, xmax = xmax, ymin = 10^ymin, ymax = 10^ymax),
+                      inherit.aes = FALSE, fill = "darkorchid", alpha = 1) +
+            labs(y = expression(Methylomonadaceae~mL^{-1})) +
+            scale_y_log10(label = scales::unit_format(unit = "K", scale = 1e-3)) + 
+            scale_linetype_manual(values = c(
+              "Control" = "solid",
+              "Windscreen" = "dashed",
+              "Circulator" = "dotted")) +
+            scale_color_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            scale_fill_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) +
+            theme_classic(base_size = 16) +
+            geom_vline(xintercept = as.POSIXct(c("2023-06-20", "2023-08-17"), tz = "UTC"),
+                       linetype = "dotted", color = "grey20", linewidth = 0.8) +
+            theme(
+              legend.position = "none",
+              axis.title.x = element_blank(),
+              axis.text.x = element_text(angle = 0, hjust = 1, size = 18),
+              axis.text.y = element_text(size = 14),
+              axis.title.y = element_text(size = 18))
+
+
+```
+
+```{r Methanotroph_Fig_B, fig.width = 9, fig.height = 12}
+
+library(patchwork)
+
+plot_mm + plot_mc + plot_61 + 
+  plot_layout(ncol = 1)
+
+ggsave("test.png", width = 9, height = 12)
+
+```

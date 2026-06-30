@@ -1,0 +1,61 @@
+
+---
+title: "Measure Alpha Diversity" 
+author: "Augustus Pendleton"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+knitr: 
+  opts_chunk: 
+    fig.path: ../figures/07_Alpha_Diversity/
+editor_options: 
+  chunk_output_type: console
+---
+
+# Load packages 
+```{r load-packages}
+
+pacman::p_load(phyloseq, tidyverse, ggpubr, microViz, fun.gus, install = FALSE)
+
+source("code/R/plotting_aesthetics.R")
+
+load("data/06_Organize_Metadata/meta_physeq.RData")
+
+```
+
+
+```{r rarefaction-richness}
+
+even_rarefaction_results <- 
+  rarefaction_alpha_calculations(meta_physeq, 
+                               rarefy_depth = min(sample_sums(meta_physeq)),
+                               iterations = 100,
+                               method = "taxonomic",
+                               seed = 314,
+                               threads = 10)
+
+```
+
+
+# Add diversity to our physeq and save
+
+```{r add-div-and-save}
+alpha_for_join <-
+  even_rarefaction_results %>%
+  rename(DNA_ID = Sample) %>%
+  select(-st.dev) %>%
+  pivot_wider(names_from = Measure, values_from = qD) 
+
+diversity_physeq <- 
+  meta_physeq %>%
+  ps_join(alpha_for_join)
+
+save(diversity_physeq, 
+     file = "data/07_Alpha_Diversity/diversity_physeq.RData")
+
+```
+
+
+```{r session-info}
+
+devtools::session_info()
+
+```

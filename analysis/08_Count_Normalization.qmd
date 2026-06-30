@@ -1,0 +1,153 @@
+---
+title: "Comparing Samples with Beta Diversity" 
+author: "Augustus Pendleton"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+knitr: 
+  opts_chunk: 
+    fig.path: ../figures/08_Count_Normalization/
+editor_options: 
+  chunk_output_type: console
+---
+
+# Goals of this document
+
+We'll first normalize each OTU's relative abundance by copy number predictions via PICRUST, and then normalize by cell counts (absolute abundance). 
+
+# Load Data and Packages
+
+```{r load-packages}
+
+pacman::p_load(phyloseq, biomformat, tidyverse)
+
+knitr::write_bib(file = "data/08_Count_Normalization/packages.bib")
+
+source("code/R/plotting_aesthetics.R")
+
+load("data/07_Alpha_Diversity/diversity_physeq.RData")
+
+```
+
+
+
+## Exporting data for picrust format
+
+```{r, write_out}
+
+# Export feature/OTU table
+
+# As a biom file
+taxa_are_rows(diversity_physeq)
+otu<-as(otu_table(diversity_physeq),"matrix") # 't' to transform if taxa_are_rows=FALSE
+
+otu_biom <- make_biom(data=otu)
+
+write_biom(otu_biom,"data/08_Count_Normalization/otu_biom.biom")
+
+fasta_export_prep <- data.frame(tax_table(diversity_physeq)) %>%
+  mutate(ASV_Fasta = paste0(">", ASV))
+
+seq_fasta <- c(rbind(fasta_export_prep$ASV_Fasta, fasta_export_prep$ASVseqs))
+
+write(x = seq_fasta, file = "data/08_Count_Normalization/seqs.fasta")
+
+```
+
+```{r new-picrust, engine = 'bash', engine.opts='-l' , eval = FALSE}
+cd data/08_Count_Normalization
+
+wget https://github.com/picrust/picrust2/archive/v2.6.0.tar.gz
+tar xvzf  v2.6.0.tar.gz
+cd picrust2-2.6.0/
+
+# MANUALLY EDITED YAML TO CHANGE ENV NAME
+conda env create -f picrust2-env.yaml
+
+
+conda activate picrust2-AAI
+pip install --editable .
+
+cd ..
+
+picrust2_pipeline.py -s seqs.fasta -i otu_biom.biom -o output -p 15 --verbose --no_pathways --skip_minpath --remove_intermediate
+
+conda deactivate
+
+# 209 of 11122 ASVs were above the max NSTI cut-off of 2.0 and were removed from the downstream analyses.
+```
+
+We removed 209 ASVs as they didn't have any close relatives.
+
+# Reading in picrust results
+
+```{r readin}
+
+picrust_raw <- read_tsv("data/08_Count_Normalization/output/EC_metagenome_out/seqtab_norm.tsv.gz") %>%
+  column_to_rownames("normalized") %>%
+  as.matrix() %>%
+  round()
+
+read_tsv("data/08_Count_Normalization/output/combined_marker_predicted_and_nsti.tsv.gz") %>%
+  select(ASV = sequence, copies_16S = `16S_rRNA_Count`) %>%
+  write_csv("data/08_Count_Normalization/pred_16S_count.csv")
+
+dropped_asvs <- row.names(otu)[!row.names(otu) %in% row.names(picrust_raw)]
+length(dropped_asvs)
+
+dropped_asvs %>%
+  str_remove("ASV_") %>%
+  as.numeric() %>%
+  sort()
+
+# None of our top 1000 most abundant ASVs were kept, which makes me feel okay, they are gonna fall pretty low on the abundance distribution
+
+all(colnames(picrust_raw) == colnames(otu))
+
+
+
+```
+
+# Absolute Abundance Normalization
+
+```{r abs_abund_norm}
+
+picrust_rel <- t(t(picrust_raw) / colSums(picrust_raw))
+colSums(picrust_rel)
+
+
+cell_counts <- diversity_physeq %>%
+  sample_data() %>%
+  data.frame() %>%
+  select(DNA_ID, avg_cells_per_ml)
+
+all(cell_counts$DNA_ID == colnames(picrust_rel))
+
+cell_vector <- cell_counts$avg_cells_per_ml
+
+picrust_abs <- t(t(picrust_rel) * cell_vector)
+
+all(colSums(picrust_abs) == cell_counts$avg_cells_per_ml)
+
+abs_round <- round(picrust_abs)
+
+mode(abs_round) <- "integer"
+
+
+colSums(abs_round) - as.integer(cell_counts$avg_cells_per_ml)
+
+```
+
+I'm okay with that amount of count changes, considering we're well into the millions!
+
+```{r saving_abs_physeq}
+
+dropped_physeq <- diversity_physeq %>%
+  subset_taxa(!ASV %in% dropped_asvs)
+
+abs_physeq <- phyloseq(otu_table(abs_round, taxa_are_rows = TRUE),
+         phy_tree(dropped_physeq),
+         tax_table(dropped_physeq),
+         sample_data(dropped_physeq))
+
+save(abs_physeq, file = "data/08_Count_Normalization/abs_physeq.RData")
+
+```

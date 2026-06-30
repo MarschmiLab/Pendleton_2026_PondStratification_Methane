@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.3.450">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Augustus Pendleton">
+<meta name="dcterms.date" content="2025-01-03">
+
+<title>Build a Phylogenetic Tree</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="05_Build_Tree_files/libs/clipboard/clipboard.min.js"></script>
+<script src="05_Build_Tree_files/libs/quarto-html/quarto.js"></script>
+<script src="05_Build_Tree_files/libs/quarto-html/popper.min.js"></script>
+<script src="05_Build_Tree_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="05_Build_Tree_files/libs/quarto-html/anchor.min.js"></script>
+<link href="05_Build_Tree_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="05_Build_Tree_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="05_Build_Tree_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="05_Build_Tree_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="05_Build_Tree_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#purpose-of-this-document" id="toc-purpose-of-this-document" class="nav-link active" data-scroll-target="#purpose-of-this-document">Purpose of this document</a></li>
+  <li><a href="#load-packages-and-functions" id="toc-load-packages-and-functions" class="nav-link" data-scroll-target="#load-packages-and-functions">Load Packages and Functions</a></li>
+  <li><a href="#load-data" id="toc-load-data" class="nav-link" data-scroll-target="#load-data">Load data</a></li>
+  <li><a href="#write-asv-fasta-file" id="toc-write-asv-fasta-file" class="nav-link" data-scroll-target="#write-asv-fasta-file">Write ASV Fasta file</a></li>
+  <li><a href="#mafft-for-alignment" id="toc-mafft-for-alignment" class="nav-link" data-scroll-target="#mafft-for-alignment">MAFFT for Alignment</a></li>
+  <li><a href="#fasttree" id="toc-fasttree" class="nav-link" data-scroll-target="#fasttree">FastTree</a></li>
+  <li><a href="#plot-with-ggtree" id="toc-plot-with-ggtree" class="nav-link" data-scroll-target="#plot-with-ggtree">Plot with ggtree</a></li>
+  <li><a href="#rooting-our-tree" id="toc-rooting-our-tree" class="nav-link" data-scroll-target="#rooting-our-tree">Rooting our tree</a></li>
+  <li><a href="#looking-at-their-branch-lengths" id="toc-looking-at-their-branch-lengths" class="nav-link" data-scroll-target="#looking-at-their-branch-lengths">Looking at their branch lengths</a></li>
+  <li><a href="#looking-at-feature-counts" id="toc-looking-at-feature-counts" class="nav-link" data-scroll-target="#looking-at-feature-counts">Looking at feature counts</a></li>
+  <li><a href="#final-tree" id="toc-final-tree" class="nav-link" data-scroll-target="#final-tree">Final tree</a></li>
+  <li><a href="#saving-our-final-trimmed-up-tree" id="toc-saving-our-final-trimmed-up-tree" class="nav-link" data-scroll-target="#saving-our-final-trimmed-up-tree">Saving our final trimmed-up tree</a></li>
+  <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information">Session Information</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Build a Phylogenetic Tree</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Augustus Pendleton </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">January 3, 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+</header>
+
+<section id="purpose-of-this-document" class="level1">
+<h1>Purpose of this document</h1>
+<p>Here, I build a phylogenetic tree, for later use in phylogenetically weighted richness and distance measures.</p>
+<p>The goal of this document is to create a phylogenetic tree from the processed data and add it to the phyloseq object.</p>
+<p>Calculating the root heights takes awhile - it typically takes ~ 1.25 hrs to render this doc.</p>
+</section>
+<section id="load-packages-and-functions" class="level1">
+<h1>Load Packages and Functions</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load Packages</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(phyloseq, ggtree, patchwork, tidytree, phytools, tidyverse, <span class="at">install =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">write_bib</span>(<span class="at">file =</span> <span class="st">"data/05_Build_Tree/packages.bib"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># load colors and shapes</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"code/R/plotting_aesthetics.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="load-data" class="level1">
+<h1>Load data</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load in the raw_phyloseq data from DADA2_workflow.Rmd</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/04_Assess_Errors_and_Contamination/preprocessed_physeq.RData"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>preprocessed_physeq</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>phyloseq-class experiment-level object
+otu_table()   OTU Table:         [ 11185 taxa and 180 samples ]
+sample_data() Sample Data:       [ 180 samples by 8 sample variables ]
+tax_table()   Taxonomy Table:    [ 11185 taxa by 9 taxonomic ranks ]</code></pre>
+</div>
+</div>
+</section>
+<section id="write-asv-fasta-file" class="level1">
+<h1>Write ASV Fasta file</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># first pull taxonomic table from phyloseq object</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># contains ASV and sequences</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>tax_table <span class="ot">&lt;-</span> preprocessed_physeq<span class="sc">@</span>tax_table <span class="sc">%&gt;%</span> <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ASV, ASVseqs)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># add &gt; symbol to ASV names for file formatting</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>tax_table<span class="sc">$</span>ASV <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"&gt;"</span>,tax_table<span class="sc">$</span>ASV)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># bind ASVs and sequences together in one long character</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>seqs_fasta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rbind</span>(tax_table<span class="sc">$</span>ASV, tax_table<span class="sc">$</span>ASVseqs))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># write seqs_fasta out as a fasta file</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">write</span>(seqs_fasta, <span class="at">file =</span> <span class="st">"data/05_Build_Tree/preprocessed_asvs.fasta"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="mafft-for-alignment" class="level1">
+<h1>MAFFT for Alignment</h1>
+<p>This step aligns the ASV fasta from phyloseq_preprocessing and outputs an aligned fasta file. Note that you should be running this from the project’s home directory!</p>
+<div class="cell" data-layout-align="center" data-engine.opts="-l">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Run MAFFT on file</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># I am using auto options for now (instead of specifying arguments)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># MAFFT automatically recognizes that it is a nucleotide alignment</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Set seed (not sure if relevant but not taking chances)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="va">RANDOM</span><span class="op">=</span>31491</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="ex">/programs/mafft/bin/mafft</span> <span class="at">--auto</span> <span class="at">--quiet</span> data/05_Build_Tree/preprocessed_asvs.fasta <span class="op">&gt;</span> data/05_Build_Tree/aligned_asvs.fasta </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="fasttree" class="level1">
+<h1>FastTree</h1>
+<p>This section of code takes the aligned fasta file and runs it through Fast Tree to output an unrooted tree. It also takes awhile. The end of the logfile will tell you relevant information on who the tree was built.</p>
+<div class="cell" data-layout-align="center" data-engine.opts="-l">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#add to path</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span>/programs/FastTree-2.1.11:<span class="va">$PATH</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># run command</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># -nt indicates it is a nucleotide alignment </span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># -gtr sets the model to a generalized time-reversible model </span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># -fastest speeds up the process and reduces memory usage (recommended for &gt;50,000 sequences) - check if gtr is neighbor-joining</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># takes aligned_seqs fasta file as input and outputs unrooted.tree</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># saves log file as fasttree.log (includes intermediate trees, settings, and model details)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Again, setting seed, not sure that it's necessary</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="va">RANDOM</span><span class="op">=</span>31491</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="ex">FastTree</span> <span class="at">-gtr</span> <span class="at">-nt</span> <span class="at">-fastest</span> <span class="at">-quiet</span> <span class="at">-log</span> data/05_Build_Tree/fasttree.log data/05_Build_Tree/aligned_asvs.fasta  <span class="op">&gt;</span> data/05_Build_Tree/unrooted.tree</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="plot-with-ggtree" class="level1">
+<h1>Plot with ggtree</h1>
+<p>First load tree and add to phyloseq object</p>
+<div class="cell" data-layout-align="center" data-fig.dim="[12,6]">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># read tree file</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>tree <span class="ot">&lt;-</span> <span class="fu">read.tree</span>(<span class="st">"data/05_Build_Tree/unrooted.tree"</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="rooting-our-tree" class="level1">
+<h1>Rooting our tree</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find ASVs that are Archaea</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>arch_asvs <span class="ot">&lt;-</span> <span class="fu">tax_table</span>(preprocessed_physeq) <span class="sc">%&gt;%</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Kingdom <span class="sc">==</span> <span class="st">"Archaea"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(ASV)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the node that encompasses all Archaea</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>arch_node <span class="ot">&lt;-</span> <span class="fu">findMRCA</span>(tree, <span class="at">tips =</span> arch_asvs, <span class="at">type =</span> <span class="st">"node"</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Root the tree at that node</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>arch_root_tree <span class="ot">&lt;-</span> ape<span class="sc">::</span><span class="fu">root</span>(tree, <span class="at">node =</span> arch_node, <span class="at">resolve.root =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">is.rooted</span>(arch_root_tree)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Merge with our physeq</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>arch_root_physeq <span class="ot">&lt;-</span> <span class="fu">merge_phyloseq</span>(preprocessed_physeq, arch_root_tree)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggtree</span>(arch_root_physeq) <span class="sc">+</span> </span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tippoint</span>(<span class="fu">aes</span>(<span class="at">color =</span> Kingdom))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/05_Build_Tree/first-tree-view-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggtree</span>(arch_root_physeq) <span class="sc">+</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tippoint</span>(<span class="fu">aes</span>(<span class="at">color =</span> Phylum))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/05_Build_Tree/first-tree-view-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Okay, our tree looks pretty good. However, we see some very long bacterial outgroups that I am suspicious of. There seem to be three main outgroups, which are rarely annotated at even the Phylum level</p>
+</section>
+<section id="looking-at-their-branch-lengths" class="level1">
+<h1>Looking at their branch lengths</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We can trim our trim by limiting how far branches are allow to be from the root</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>rootedTree <span class="ot">&lt;-</span> <span class="fu">phy_tree</span>(arch_root_physeq)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Here, we find the node number of each tip</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>nodes <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dbl</span>(rootedTree<span class="sc">$</span>tip.label, <span class="cf">function</span>(x,y)<span class="fu">which</span>(y<span class="sc">==</span>x),<span class="at">y=</span>rootedTree<span class="sc">$</span>tip.label)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># We'll name it, just to stay consistent</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(nodes) <span class="ot">&lt;-</span> rootedTree<span class="sc">$</span>tip.label</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Then, we'll calculate the height from the root for each tip (node)</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>heights <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dbl</span>(nodes, nodeheight, <span class="at">tree =</span> rootedTree, <span class="at">.progress =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(heights)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  0.18853 18.50773</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">height =</span> heights),</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> height)) <span class="sc">+</span> </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span> </span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>() </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/05_Build_Tree/visualizing-root-heights-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">sort</span>(heights, <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">40</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ASV_13488 ASV_12972  ASV_9411  ASV_9471  ASV_7133 ASV_11539  ASV_8504 ASV_13905 
+ 18.50773  17.05447  15.71548  15.23981  14.86964  14.51216  14.48531  14.05812 
+ ASV_4973  ASV_6394  ASV_3931 ASV_12918 ASV_12549 ASV_14147  ASV_9918  ASV_5207 
+ 13.05853  12.58915  12.57896  12.51854  10.57552  10.28047  10.08300   9.36017 
+ASV_11114  ASV_8905 ASV_11419  ASV_9981  ASV_7873 ASV_14214  ASV_7014  ASV_4542 
+  9.35175   9.32223   8.23169   8.16752   8.16558   7.81130   7.74260   7.73840 
+ASV_10219  ASV_5084  ASV_8260  ASV_5299 ASV_14300  ASV_9382  ASV_9713 ASV_15003 
+  7.73684   7.72339   7.71016   7.70978   7.59724   7.46114   7.27233   6.22192 
+ASV_15838 ASV_13731  ASV_9863 ASV_10218  ASV_1104 ASV_10132  ASV_3304  ASV_1204 
+  6.20544   5.45903   4.98025   4.93444   3.43555   3.13680   3.07972   3.07963 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We define some arbitrary heights to filter our tree by</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>cutoffs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">1.75</span>, <span class="fl">1.85</span>, <span class="dv">2</span>, <span class="fl">3.5</span>, <span class="cn">Inf</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Find which ASVs would be disqualifed based on these heights</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>cut_asvs <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map</span>(cutoffs, \(x)<span class="fu">names</span>(heights)[heights<span class="sc">&gt;</span>x])</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(cut_asvs) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"RootHeight_"</span>, cutoffs)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Now, produce multiple physeq objects which have had those long tips removed</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>subset_physeqs <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(cut_i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(cut_asvs)){</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  subset_physeqs[[cut_i]] <span class="ot">&lt;-</span> <span class="fu">subset_taxa</span>(arch_root_physeq, <span class="sc">!</span>ASV <span class="sc">%in%</span> cut_asvs[[cut_i]])</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(subset_physeqs) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"RootHeight_"</span>, cutoffs)</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot each tree</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>plots <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map</span>(subset_physeqs, <span class="cf">function</span>(x)x<span class="sc">%&gt;%</span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>               <span class="fu">ggtree</span>()<span class="sc">+</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>               <span class="fu">geom_tippoint</span>(<span class="fu">aes</span>(<span class="at">color=</span>Kingdom), <span class="at">size=</span><span class="fl">1.5</span>)<span class="sc">+</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">12</span>)))</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize - which cutoff seems reasonable?</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a><span class="fu">wrap_plots</span>(<span class="at">plotlist =</span> plots, <span class="at">ncol =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/05_Build_Tree/visualizing-root-heights-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>To me, it looks like limiting distance from the root somewhere between 1.5 and 1.75 would be best. I want to look at some of those long outgroups. For the ASVs that we’re dropping, what are their counts? There is still that kinda weird outgroup though - can we zoom in there?</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggtree</span>(subset_physeqs<span class="sc">$</span>RootHeight_1<span class="fl">.75</span>) <span class="sc">+</span> </span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tiplab</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/05_Build_Tree/looking-at-weird-outgrup-1.png" class="img-fluid figure-img" width="3600"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>ASV_5089 is quite nan outlier. Let’s see who they are</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>subset_physeqs<span class="sc">$</span>RootHeight_1<span class="fl">.85</span> <span class="sc">%&gt;%</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  tax_table <span class="sc">%&gt;%</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  data.frame <span class="sc">%&gt;%</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ASV <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"ASV_5089"</span>, <span class="st">"ASV_7984"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              ASV  Kingdom         Phylum        Class          Order
+ASV_7984 ASV_7984 Bacteria Proteobacteria         &lt;NA&gt;           &lt;NA&gt;
+ASV_5089 ASV_5089 Bacteria    Chloroflexi Chloroflexia Chloroflexales
+                 Family Genus Species
+ASV_7984           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_5089 Roseiflexaceae  &lt;NA&gt;    &lt;NA&gt;
+                                                                                                                                                                                                                                                               ASVseqs
+ASV_7984 TACGGGAGGGGCAAGTGTTGTTCGGTTTGATTGGGCGTAAAGGGAGTGTAGGTGGACTTTTAGGTTGTTTTTGAAAGGCTTGTGTTTATCAGAAGCAATAAAAACAAAACCGATAGTCTTGGGTCATAAAGAGGGAAGTAGAATTATTGGTGGAGCAGTCACACGCTTTGATCTCAATAGGAATACCAAAGCTGAAGAGAGCTTCCTGGTTATGTACCGACACTGAGTCTCGAAAGCATGGATAGTCAAGGGG
+ASV_5089 GACAGAGGGGGCAAGCGTTGTCCGGAGTTACTGGGCGTAAAGCGCACGCAGGCGGCACGGCAAGTGGGGTGTGAAAGCGGGCGGCTTAACCGCCCGAGGCCATCTCAGACTGCCGCGCTCGAGCCGTTCAGAGGTCCCTCGAATTGCCGGTGTAGTGGTGAAATGCGTAGAGATCGGCAGGAAGACCCACGGGGAAGCCAGGGGACTGGGAACGTGCTGACGCTCAGGTGCGAGAGCGTGGGGAGCGAACCGG</code></pre>
+</div>
+</div>
+<p>Okay, it’s a chloroflexi. This is bore out by a BLAST search too - that makes me feel like our tree is if fairly good company. Are we being too harsh?</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>long_tips <span class="ot">&lt;-</span> <span class="fu">sort</span>(heights[heights <span class="sc">&lt;</span> <span class="dv">2</span>], <span class="at">decreasing =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">10</span>) <span class="sc">%&gt;%</span> <span class="fu">names</span>()</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>subset_physeqs<span class="sc">$</span>RootHeight_2 <span class="sc">%&gt;%</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  tax_table <span class="sc">%&gt;%</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  data.frame <span class="sc">%&gt;%</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ASV <span class="sc">%in%</span> long_tips)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                ASV  Kingdom         Phylum               Class
+ASV_10255 ASV_10255 Bacteria           &lt;NA&gt;                &lt;NA&gt;
+ASV_1251   ASV_1251 Bacteria Proteobacteria Alphaproteobacteria
+ASV_7984   ASV_7984 Bacteria Proteobacteria                &lt;NA&gt;
+ASV_3472   ASV_3472 Bacteria           &lt;NA&gt;                &lt;NA&gt;
+ASV_12486 ASV_12486 Bacteria           &lt;NA&gt;                &lt;NA&gt;
+ASV_6938   ASV_6938 Bacteria           &lt;NA&gt;                &lt;NA&gt;
+ASV_14141 ASV_14141 Bacteria Proteobacteria                &lt;NA&gt;
+ASV_9187   ASV_9187 Bacteria Proteobacteria                &lt;NA&gt;
+ASV_3411   ASV_3411 Bacteria   Bacteroidota         Bacteroidia
+ASV_5089   ASV_5089 Bacteria    Chloroflexi        Chloroflexia
+                       Order         Family Genus Species
+ASV_10255               &lt;NA&gt;           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_1251       Rickettsiales           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_7984                &lt;NA&gt;           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_3472                &lt;NA&gt;           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_12486               &lt;NA&gt;           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_6938                &lt;NA&gt;           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_14141               &lt;NA&gt;           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_9187                &lt;NA&gt;           &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_3411  Sphingobacteriales     env.OPS 17  &lt;NA&gt;    &lt;NA&gt;
+ASV_5089      Chloroflexales Roseiflexaceae  &lt;NA&gt;    &lt;NA&gt;
+                                                                                                                                                                                                                                                                 ASVseqs
+ASV_10255 TACGGGGGGAGCAAGCGTTATTCATACGGACTGGGCGTAAAGCGTCTTTAGGTGGTTTTTGGAAGGTTAACGTCAAAAACTCAGAGGGTGACTTTGGAATGTACGTTAAGACCAAATTTCTAGAGTTTATTAGGGGTTGGTAGTATTCCTTCAGGAGGGTTAAAATTCTTAGATAGAAGGAAGAGAGTCATGGGTGAAGACAACCAACTAGGATAAACTGACACCAAAGGACTAAAGCATGGGGAGCGATCGGG
+ASV_1251   TACGAGGGGAGCAAGCGTTATACGGTTAAACTGGGCGTAAAGGGTTCTTCGGTGAAAAAATGTATGAAAGTGGCAAAATTTTAAGTGGTAACCTTAAACGTTCACTTTTACTATTTTTTTAGAGTCTAATAAGGGTTAGCGTTATTCCATCAAGAGAGTTAAAATGCGTAGACTGATGGACGAGGGCCTTGGGCGAAGGCAGCTAACAATATTAGACTGACACTTAGGGACGAAAGCATGGGGAGCGATCGGG
+ASV_7984   TACGGGAGGGGCAAGTGTTGTTCGGTTTGATTGGGCGTAAAGGGAGTGTAGGTGGACTTTTAGGTTGTTTTTGAAAGGCTTGTGTTTATCAGAAGCAATAAAAACAAAACCGATAGTCTTGGGTCATAAAGAGGGAAGTAGAATTATTGGTGGAGCAGTCACACGCTTTGATCTCAATAGGAATACCAAAGCTGAAGAGAGCTTCCTGGTTATGTACCGACACTGAGTCTCGAAAGCATGGATAGTCAAGGGG
+ASV_3472  AACGGGGGGGACGAGTGTTACTCAACTTGACTGGGCGTAAAGGGCAATTAGACGGCCTCTCCGGTGGTCGGTCAAAGATCGAAGCCCAACTTCGATTGGGCCGACCATACCGAGAGGCTAGAGTTTGGTAGGGGGCAGCAGTACCCCCAGTGTAGAGGTAAAATTCGGTGATATTGGGGGGACTACCGCCGAGCGAAGGCCGCTGCCTGGTCCGAAACTGACGTTGAAAGGCGAAAGCGTGGGGAGCAAACAGG
+ASV_12486 AAAACGGGGGGGGCAGGTGTTACTCGACATGACTGGGCGTAAAGGGCAACTAGGCGGCTTCGCCGGTAAGAGGTTAAAGGCCGGTTTTACCGGTTTGGCCTTTTAGACGGCTGAGCTTGAGTTCGGTAGGGGGTGGTGGTACCTTCGGTGTAGAGGTAAAATTCGGTGATACCGGAGGGACCAACGGCCGGCGAAGGCAACCATCTGGTCCGTAACTGACGCTGAAAGGCAAAAGCATGGGGAGCAAACAGGAT
+ASV_6938  AACGGATGGTGCAAGTCTTTAATCTCGTGACTAGGTGTAAAAGGCCACAGAGGGGGTTGTTTGCCGTGCTAGTTCAAAGACGAGGCTCGTAGCCTTGGACCTCCTAGCAAACGATTCAACTGGAATAATCTAGAGGTTCAGGATACCTTTAATGTAAAGGTGAAATTTGTAGAAATTAAAGGGATGGCCGGTGGCGAAAGCGCTGAACCATAGACTATTGACCCTGAAGTGCTAAAGCGTGGGGAGCAAATGGG
+ASV_14141  ATACGGGAGGAATAAGCATTATTCATAGTGACTTGGCGTTTAGGGTATTCCGGTGGTATATGCTATATTATTTGAAATACTTGCGGACAACGGGAGAATGATGTTTTATAAAATTATACTAGAGTTGATAGAGGTTACGGGTATGGTAAGATGAGCAATGAAATGCAGATATACTTATCAGAACACCAGAGGCGAAGGCTCGTTTCTTGGTACAACTGACACTTGCGTACTAAAGCTTGGGGATCAAACGGGA
+ASV_9187  TACGGGAGGAACAAGCGTTATTCATAGTGACTTGGCGTTTAGGGTATTCTGGTGGCTAATTATCACTTAATTTGAAATACTTGCGGGCAACGGAAGAATGTTGTTTTGTAAGATAATTAGCTCGAGTTGATAAGGGTTATGGGTATGGTAAGAGGAACAATGAAATGTTATGAGACTTACTGGAACACCAAAGGCGGAGGCACGTTTCTTGGTACAACTGACACTCGCGTACTAAAGCTTGGGGATCAAACGGG
+ASV_3411   GACGAAGGATGCAAGCGTTATCCGGATTCATTGGGTTTAAAGGGAGCGTAGGTGGATTGATAAGTCAGTGGTGAAAGCCCTCAGCTTAACTGAGGAACTGCCATTGATACTGTTGATCTTGAGTATGGTTGCTGTGGGCGGAATATGACATGTAGAGGTGAAATTCATAGAGATGTCATAGAACACCGATTGCGAAGGCAGCTCACAAAGCCATTACTGACACTGAGGCTCGAAAGTGCGGGGATCAAACAGG
+ASV_5089   GACAGAGGGGGCAAGCGTTGTCCGGAGTTACTGGGCGTAAAGCGCACGCAGGCGGCACGGCAAGTGGGGTGTGAAAGCGGGCGGCTTAACCGCCCGAGGCCATCTCAGACTGCCGCGCTCGAGCCGTTCAGAGGTCCCTCGAATTGCCGGTGTAGTGGTGAAATGCGTAGAGATCGGCAGGAAGACCCACGGGGAAGCCAGGGGACTGGGAACGTGCTGACGCTCAGGTGCGAGAGCGTGGGGAGCGAACCGG</code></pre>
+</div>
+</div>
+<p>Hmm, we start to pick up some classification at ASV_3411. And I blasted those top eight. Getting a whole lot of nothing, sometimes unculturued bacteria, and a few mitochondria/chloroplast hits. Also, weirdly, some urease hits. I feel good about our 1.75 cut-off then.</p>
+</section>
+<section id="looking-at-feature-counts" class="level1">
+<h1>Looking at feature counts</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>arch_root_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transform_sample_counts</span>(<span class="cf">function</span>(x) {x<span class="sc">/</span><span class="fu">sum</span>(x)}) <span class="sc">%&gt;%</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset_taxa</span>(., ASV <span class="sc">%in%</span> cut_asvs[[<span class="st">"RootHeight_1.75"</span>]]) <span class="sc">%&gt;%</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">otu_table</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowSums</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  sort</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   ASV_14300    ASV_13488    ASV_14141    ASV_11419    ASV_12918    ASV_14147 
+4.091717e-05 5.304863e-05 6.117260e-05 6.181821e-05 6.236183e-05 6.273188e-05 
+   ASV_15838    ASV_14214    ASV_13731    ASV_15003    ASV_12972    ASV_11539 
+6.527394e-05 6.581098e-05 6.632851e-05 7.238713e-05 7.503862e-05 7.897622e-05 
+   ASV_13905    ASV_12549     ASV_9713    ASV_12190    ASV_10218    ASV_11114 
+7.934139e-05 9.183299e-05 1.015755e-04 1.069462e-04 1.117190e-04 1.211471e-04 
+   ASV_10219     ASV_9863     ASV_9981     ASV_9918     ASV_9685     ASV_9382 
+1.239370e-04 1.262279e-04 1.303467e-04 1.315912e-04 1.389367e-04 1.432337e-04 
+   ASV_10462     ASV_9471     ASV_8905     ASV_7984    ASV_10132     ASV_8504 
+1.443157e-04 1.498568e-04 1.710909e-04 1.746487e-04 1.763721e-04 1.792324e-04 
+   ASV_10255     ASV_9187     ASV_7873     ASV_9411     ASV_7110     ASV_8260 
+1.840804e-04 1.845164e-04 1.952816e-04 2.139964e-04 2.361592e-04 2.382614e-04 
+    ASV_6639     ASV_7133     ASV_7014     ASV_6394     ASV_5696     ASV_5207 
+2.488508e-04 2.846617e-04 3.264848e-04 3.338124e-04 3.722194e-04 4.108432e-04 
+    ASV_4974     ASV_6938     ASV_5148     ASV_5084     ASV_5299     ASV_4973 
+4.177046e-04 4.243224e-04 4.637401e-04 4.723319e-04 4.893674e-04 4.987981e-04 
+    ASV_4619     ASV_4542     ASV_3931     ASV_3849     ASV_3304     ASV_2434 
+6.234678e-04 6.330390e-04 8.724577e-04 8.927055e-04 1.244557e-03 2.182069e-03 
+    ASV_1891     ASV_1333     ASV_1408     ASV_1204     ASV_1251     ASV_1104 
+3.349059e-03 4.849995e-03 4.984887e-03 6.579321e-03 6.600434e-03 9.228068e-03 
+     ASV_632      ASV_590      ASV_430 
+2.117603e-02 2.391677e-02 3.651348e-02 </code></pre>
+</div>
+</div>
+<p>Okay, some of these taxa are not totally rare. Let’s look at ASV632, ASV590, and ASV430</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>arch_root_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  tax_table <span class="sc">%&gt;%</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  data.frame <span class="sc">%&gt;%</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ASV <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"ASV_632"</span>, <span class="st">"ASV_590"</span>, <span class="st">"ASV_430"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            ASV  Kingdom Phylum Class Order Family Genus Species
+ASV_430 ASV_430 Bacteria   &lt;NA&gt;  &lt;NA&gt;  &lt;NA&gt;   &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_632 ASV_632 Bacteria   &lt;NA&gt;  &lt;NA&gt;  &lt;NA&gt;   &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+ASV_590 ASV_590 Bacteria   &lt;NA&gt;  &lt;NA&gt;  &lt;NA&gt;   &lt;NA&gt;  &lt;NA&gt;    &lt;NA&gt;
+                                                                                                                                                                                                                                                              ASVseqs
+ASV_430 ATACGAGGGGAGCAAGTGTTATACGGTCAAACTGGGCGTACAGCGTTCTTTGATTGAGGATGGGAGCACACCAGAATAGTGGGGTAGAAAACTCCGACCGTGCTGTGAACCCTTCTTCTTGTGTTAAATCGGCGTGGGTGGTACTTTTAGTAAAGCGTTGCTATGCTATGACTCTAAAGGGACGGCCATAGGGGAAGCCCACCCACGAGGTTTGACAGACGTCGAGGAACGAAAGCGTGGGGCGCAAACGGGA
+ASV_632 TACGAGGGGAGCGAGTGTTATACGGTCAAACTGGGCGTTAAGCATTCTAAAGCTGCCTTGTGGAGAGTCTGTAGGTACGCCGAGGCTGAAACCCTCGCTCTTTACAGAGACCGCAGGGCTTGCGTCAAGTAGGAGTTGGCGGTACACCCTGATTAGCGTTGCAATGCGATGACACAAGGTGGACCTCCCTGGGAGCAGTCAGCCAACTAGACTTGACGGACGCCGATGAATGAAAGCGTGGGGAGCGAACGGG
+ASV_590 TACGAGGGGAGCAAGTGTTCTACGGTCAAACTGGGCGTAAAGGGTTCTCCGGCGGAAGTGGGCGTGTAGGATGAGAGCATTCCGCCTGTTAAGCGGGATCGTCTCCTAAACTCCATTTCATGAGTTGGAGCGGCGAGGGCGGAAGTCCAGGACGAGCGTTAGCATGCTTAGACGCCTGGAGGACGGCCACGGGCGCAGGCCTCCCTCGAGCTCCGACTGACGCTTCGGAACGAAAGCGTGGGGAGCGATCGGG</code></pre>
+</div>
+</div>
+<p>Hmmm, still not classified down to the Bacterial level, pretty much nothing on blast, and they had long tip lengths. I feel good about removing them.</p>
+</section>
+<section id="final-tree" class="level1">
+<h1>Final tree</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>trim_tree_physeq <span class="ot">&lt;-</span> subset_physeqs[[<span class="st">"RootHeight_1.75"</span>]]</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Can we re-root?</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>trim_tree <span class="ot">&lt;-</span> <span class="fu">phy_tree</span>(trim_tree_physeq)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>new_arch_asvs <span class="ot">&lt;-</span> trim_tree_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tax_table</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Kingdom <span class="sc">==</span> <span class="st">"Archaea"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(ASV)</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>new_arch_node <span class="ot">&lt;-</span> <span class="fu">findMRCA</span>(trim_tree, <span class="at">tips =</span>  new_arch_asvs, <span class="at">type =</span> <span class="st">"node"</span>)</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Root the tree at that node</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>new_arch_root_tree <span class="ot">&lt;-</span> ape<span class="sc">::</span><span class="fu">root</span>(trim_tree, <span class="at">node =</span> new_arch_node, <span class="at">resolve.root =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a><span class="fu">is.rooted</span>(new_arch_root_tree)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Merge with our physeq</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>trim_tree_physeq<span class="sc">@</span>phy_tree <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>new_arch_root_physeq <span class="ot">&lt;-</span> <span class="fu">merge_phyloseq</span>(trim_tree_physeq, new_arch_root_tree)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggtree</span>(new_arch_root_physeq) <span class="sc">+</span> </span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tippoint</span>(<span class="fu">aes</span>(<span class="at">color =</span> Phylum))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/05_Build_Tree/trimmed-tree-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looks great! I am satisfied</p>
+</section>
+<section id="saving-our-final-trimmed-up-tree" class="level1">
+<h1>Saving our final trimmed-up tree</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>trim_tree_physeq <span class="ot">&lt;-</span> new_arch_root_physeq</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(trim_tree_physeq, <span class="at">file =</span> <span class="st">"data/05_Build_Tree/trim_tree_physeq.RData"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="session-information" class="level1">
+<h1>Session Information</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducibility</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">session_info</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.2.1 (2022-06-23)
+ os       Rocky Linux 9.4 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       America/New_York
+ date     2025-01-03
+ pandoc   3.1.1 @ /usr/lib/rstudio-server/bin/quarto/bin/tools/ (via rmarkdown)
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ ! package           * version    date (UTC) lib source
+ P ade4                1.7-22     2023-02-06 [?] CRAN (R 4.2.1)
+ P ape               * 5.8        2024-04-11 [?] CRAN (R 4.2.1)
+ P aplot               0.2.4      2024-12-17 [?] CRAN (R 4.2.1)
+   Biobase             2.58.0     2022-11-01 [1] Bioconductor
+   BiocGenerics        0.44.0     2022-11-01 [1] Bioconductor
+ P BiocManager         1.30.25    2024-08-28 [?] CRAN (R 4.2.1)
+ P biomformat          1.26.0     2022-11-01 [?] Bioconductor
+ P Biostrings          2.70.3     2024-03-13 [?] Bioconductor 3.18 (R 4.2.1)
+   bitops              1.0-9      2024-10-03 [1] CRAN (R 4.2.1)
+ P cachem              1.1.0      2024-05-16 [?] CRAN (R 4.2.1)
+ P cli                 3.6.2      2023-12-11 [?] CRAN (R 4.2.1)
+ P cluster             2.1.3      2022-03-28 [?] CRAN (R 4.2.1)
+ P clusterGeneration   1.3.8      2023-08-16 [?] CRAN (R 4.2.1)
+ P coda                0.19-4.1   2024-01-31 [?] CRAN (R 4.2.1)
+ P codetools           0.2-18     2020-11-04 [?] CRAN (R 4.2.1)
+   colorspace          2.1-1      2024-07-26 [1] CRAN (R 4.2.1)
+ P combinat            0.0-8      2012-10-29 [?] CRAN (R 4.2.1)
+ P crayon              1.5.3      2024-06-20 [?] CRAN (R 4.2.1)
+ P data.table          1.16.4     2024-12-06 [?] CRAN (R 4.2.1)
+ P DEoptim             2.2-8      2022-11-11 [?] CRAN (R 4.2.1)
+ P devtools            2.4.5      2022-10-11 [?] CRAN (R 4.2.1)
+ P digest              0.6.37     2024-08-19 [?] CRAN (R 4.2.1)
+   doParallel          1.0.17     2022-02-07 [1] CRAN (R 4.2.1)
+ P dplyr             * 1.1.4      2023-11-17 [?] CRAN (R 4.2.1)
+ P ellipsis            0.3.2      2021-04-29 [?] CRAN (R 4.2.1)
+ P evaluate            1.0.1      2024-10-10 [?] CRAN (R 4.2.1)
+ P expm                1.0-0      2024-08-19 [?] CRAN (R 4.2.1)
+ P fansi               1.0.6      2023-12-08 [?] CRAN (R 4.2.1)
+   farver              2.1.2      2024-05-13 [1] CRAN (R 4.2.1)
+ P fastmap             1.2.0      2024-05-15 [?] CRAN (R 4.2.1)
+ P fastmatch           1.1-6      2024-12-23 [?] CRAN (R 4.2.1)
+ P forcats           * 1.0.0      2023-01-29 [?] CRAN (R 4.2.1)
+ P foreach             1.5.2      2022-02-02 [?] CRAN (R 4.2.1)
+ P fs                  1.6.5      2024-10-30 [?] CRAN (R 4.2.1)
+ P generics            0.1.3      2022-07-05 [?] CRAN (R 4.2.1)
+   GenomeInfoDb        1.34.9     2023-02-02 [1] Bioconductor
+   GenomeInfoDbData    1.2.9      2024-12-14 [1] Bioconductor
+ P ggfun               0.1.8      2024-12-03 [?] CRAN (R 4.2.1)
+   ggplot2           * 3.5.1      2024-04-23 [1] CRAN (R 4.2.1)
+ P ggplotify           0.1.2      2023-08-09 [?] CRAN (R 4.2.1)
+ P ggtree            * 3.10.1     2024-02-25 [?] Bioconductor 3.18 (R 4.2.1)
+ P glue                1.8.0      2024-09-30 [?] CRAN (R 4.2.1)
+ P gridGraphics        0.5-1      2020-12-13 [?] CRAN (R 4.2.1)
+   gtable              0.3.6      2024-10-25 [1] CRAN (R 4.2.1)
+ P hms                 1.1.3      2023-03-21 [?] CRAN (R 4.2.1)
+ P htmltools           0.5.8.1    2024-04-04 [?] CRAN (R 4.2.1)
+ P htmlwidgets         1.6.4      2023-12-06 [?] CRAN (R 4.2.1)
+ P httpuv              1.6.15     2024-03-26 [?] CRAN (R 4.2.1)
+ P igraph              2.1.2      2024-12-07 [?] CRAN (R 4.2.1)
+   IRanges             2.32.0     2022-11-01 [1] Bioconductor
+ P iterators           1.0.14     2022-02-05 [?] CRAN (R 4.2.1)
+ P jsonlite            1.8.9      2024-09-20 [?] CRAN (R 4.2.1)
+ P knitr               1.49       2024-11-08 [?] CRAN (R 4.2.1)
+   labeling            0.4.3      2023-08-29 [1] CRAN (R 4.2.1)
+ P later               1.4.1      2024-11-27 [?] CRAN (R 4.2.1)
+ P lattice             0.20-45    2021-09-22 [?] CRAN (R 4.2.1)
+ P lazyeval            0.2.2      2019-03-15 [?] CRAN (R 4.2.1)
+ P lifecycle           1.0.4      2023-11-07 [?] CRAN (R 4.2.1)
+ P lubridate         * 1.9.4      2024-12-08 [?] CRAN (R 4.2.1)
+ P magrittr            2.0.3      2022-03-30 [?] CRAN (R 4.2.1)
+ P maps              * 3.4.2.1    2024-11-10 [?] CRAN (R 4.2.1)
+ P MASS                7.3-57     2022-04-22 [?] CRAN (R 4.2.1)
+ P Matrix              1.6-5      2024-01-11 [?] CRAN (R 4.2.1)
+ P memoise             2.0.1      2021-11-26 [?] CRAN (R 4.2.1)
+ P mgcv                1.8-40     2022-03-29 [?] CRAN (R 4.2.1)
+ P mime                0.12       2021-09-28 [?] CRAN (R 4.2.1)
+ P miniUI              0.1.1.1    2018-05-18 [?] CRAN (R 4.2.1)
+ P mnormt              2.1.1      2022-09-26 [?] CRAN (R 4.2.1)
+ P multtest            2.54.0     2022-11-01 [?] Bioconductor
+   munsell             0.5.1      2024-04-01 [1] CRAN (R 4.2.1)
+ P NatParksPalettes  * 0.2.0      2022-10-09 [?] CRAN (R 4.2.1)
+ P nlme                3.1-157    2022-03-25 [?] CRAN (R 4.2.1)
+ P numDeriv            2016.8-1.1 2019-06-06 [?] CRAN (R 4.2.1)
+ P optimParallel       1.0-2      2021-02-11 [?] CRAN (R 4.2.1)
+ P pacman              0.5.1      2019-03-11 [?] CRAN (R 4.2.1)
+   patchwork         * 1.3.0.9000 2024-12-14 [1] Github (thomasp85/patchwork@2695a9f)
+ P permute             0.9-7      2022-01-27 [?] CRAN (R 4.2.1)
+ P phangorn            2.12.1     2024-09-17 [?] CRAN (R 4.2.1)
+ P phyloseq          * 1.46.0     2023-10-24 [?] Bioconductor
+ P phytools          * 2.3-0      2024-06-13 [?] CRAN (R 4.2.1)
+ P pillar              1.9.0      2023-03-22 [?] CRAN (R 4.2.1)
+ P pkgbuild            1.4.5      2024-10-28 [?] CRAN (R 4.2.1)
+ P pkgconfig           2.0.3      2019-09-22 [?] CRAN (R 4.2.1)
+ P pkgload             1.4.0      2024-06-28 [?] CRAN (R 4.2.1)
+   plyr                1.8.9      2023-10-02 [1] CRAN (R 4.2.1)
+ P profvis             0.4.0      2024-09-20 [?] CRAN (R 4.2.1)
+ P promises            1.3.2      2024-11-28 [?] CRAN (R 4.2.1)
+ P purrr             * 1.0.2      2023-08-10 [?] CRAN (R 4.2.1)
+ P quadprog            1.5-8      2019-11-20 [?] CRAN (R 4.2.1)
+ P R6                  2.5.1      2021-08-19 [?] CRAN (R 4.2.1)
+ P Rcpp                1.0.13-1   2024-11-02 [?] CRAN (R 4.2.1)
+   RCurl               1.98-1.16  2024-07-11 [1] CRAN (R 4.2.1)
+ P readr             * 2.1.5      2024-01-10 [?] CRAN (R 4.2.1)
+ P remotes             2.5.0      2024-03-17 [?] CRAN (R 4.2.1)
+   renv                1.0.3      2023-09-19 [1] CRAN (R 4.2.1)
+   reshape2            1.4.4      2020-04-09 [1] CRAN (R 4.2.1)
+ P rhdf5               2.42.1     2023-04-07 [?] Bioconductor
+ P rhdf5filters        1.10.1     2023-03-24 [?] Bioconductor
+ P Rhdf5lib            1.20.0     2022-11-01 [?] Bioconductor
+ P rlang               1.1.4      2024-06-04 [?] CRAN (R 4.2.1)
+ P rmarkdown           2.29       2024-11-04 [?] CRAN (R 4.2.1)
+ P rstudioapi          0.17.1     2024-10-22 [?] CRAN (R 4.2.1)
+   S4Vectors           0.36.2     2023-02-26 [1] Bioconductor
+   scales              1.3.0      2023-11-28 [1] CRAN (R 4.2.1)
+ P scatterplot3d       0.3-44     2023-05-05 [?] CRAN (R 4.2.1)
+ P sessioninfo         1.2.2      2021-12-06 [?] CRAN (R 4.2.1)
+ P shiny               1.10.0     2024-12-14 [?] CRAN (R 4.2.1)
+ P stringi             1.8.4      2024-05-06 [?] CRAN (R 4.2.1)
+ P stringr           * 1.5.1      2023-11-14 [?] CRAN (R 4.2.1)
+ P survival            3.3-1      2022-03-03 [?] CRAN (R 4.2.1)
+ P tibble            * 3.2.1      2023-03-20 [?] CRAN (R 4.2.1)
+ P tidyr             * 1.3.1      2024-01-24 [?] CRAN (R 4.2.1)
+ P tidyselect          1.2.1      2024-03-11 [?] CRAN (R 4.2.1)
+ P tidytree          * 0.4.6      2023-12-12 [?] CRAN (R 4.2.1)
+ P tidyverse         * 2.0.0      2023-02-22 [?] CRAN (R 4.2.1)
+ P timechange          0.3.0      2024-01-18 [?] CRAN (R 4.2.1)
+ P treeio              1.31.0     2025-01-02 [?] Github (GuangchuangYu/treeio@3f53eec)
+ P tzdb                0.4.0      2023-05-12 [?] CRAN (R 4.2.1)
+ P urlchecker          1.0.1      2021-11-30 [?] CRAN (R 4.2.1)
+ P usethis             3.1.0      2024-11-26 [?] CRAN (R 4.2.1)
+ P utf8                1.2.4      2023-10-22 [?] CRAN (R 4.2.1)
+ P vctrs               0.6.5      2023-12-01 [?] CRAN (R 4.2.1)
+ P vegan               2.6-8      2024-08-28 [?] CRAN (R 4.2.1)
+ P wacolors          * 0.3.1      2022-03-01 [?] CRAN (R 4.2.1)
+ P withr               3.0.2      2024-10-28 [?] CRAN (R 4.2.1)
+ P xfun                0.49       2024-10-31 [?] CRAN (R 4.2.1)
+ P xtable              1.8-4      2019-04-21 [?] CRAN (R 4.2.1)
+   XVector             0.38.0     2022-11-01 [1] Bioconductor
+ P yaml                2.3.10     2024-07-26 [?] CRAN (R 4.2.1)
+ P yulab.utils         0.1.8      2024-11-07 [?] CRAN (R 4.2.1)
+   zlibbioc            1.44.0     2022-11-01 [1] Bioconductor
+
+ [1] /local/workdir/arp277/AAI_PondStratification_2023/renv/library/R-4.2/x86_64-pc-linux-gnu
+ [2] /home/arp277/.cache/R/renv/sandbox/R-4.2/x86_64-pc-linux-gnu/55a30a3c
+
+ P ── Loaded and on-disk path mismatch.
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+</body></html>

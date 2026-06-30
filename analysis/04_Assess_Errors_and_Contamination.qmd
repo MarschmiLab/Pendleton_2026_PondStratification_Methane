@@ -1,0 +1,412 @@
+
+---
+title: "Assess Errors and Contamination" 
+author: "Augustus Pendleton"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+knitr: 
+  opts_chunk: 
+    fig.path: ../figures/04_Assess_Errors_and_Contamination/
+editor_options: 
+  chunk_output_type: console
+---
+
+
+# Goals of our Pre-Processing File
+
+We will work here in this document to remove any unncessary ASVs or samples, such as: 
+
+1. Mitochondria ASVs. 
+2. Chloroplast ASVs.  
+3. Deal with the controls:  
+    a. ASVs found in the controls.  
+    b. Control samples themselves.  
+4. Mock ASVs/Mock Community.  
+5. Samples that have too few reads for reasonable ecological analysis.
+
+
+## Load Packages and Functions
+
+```{r load-packages-functions}
+# Load Packages
+pacman::p_load(phyloseq, Biostrings, dada2, microViz, tidyverse, install = FALSE)
+
+knitr::write_bib(file = "data/04_Assess_Errors_and_Contamination/packages.bib")
+
+source("code/R/plotting_aesthetics.R")
+
+```
+
+## Load the data!
+
+```{r load-data}
+# Load in the raw_phyloseq data from DADA2_workflow.Rmd
+load("data/03_Assign_Taxonomy/raw_physeq.RData")
+
+raw_physeq
+
+load("data/02_Generate_ASVs/track_df_final.RData")
+
+```
+
+# Add metadata to physeq
+
+```{r add-metadata}
+
+sample_data(raw_physeq) <- track_df_final
+
+```
+
+# Remove unnecessary taxa
+
+We will need to remove the ASVs that are mitochondria or chloroplast
+
+```{r rm-ASVs}
+# Make a new phyloseq object without the mitochondria, chloroplast or mock community
+
+noMitoChloroCJMock_physeq <- 
+  raw_physeq %>%
+  # Remove the mitochondria ASVs.  #NOTE THERE WAS A TYPO HERE IN CLASS! 
+  subset_taxa(Family != "Mitochondria" | is.na(Family)) %>%
+  # Remove the chloroplast ASVs 
+  subset_taxa( Order !="Chloroplast" | is.na(Order)) %>%
+  # # remove the mock community and its ASVs 
+  # prune_samples(!sample_names(.) %in% c("Zymo_Mock"), .) %>%
+  # Now we will remove any ASVs of count 0
+  prune_taxa(taxa_sums(.) > 0, .)
+
+# Let's take a look 
+noMitoChloroCJMock_physeq
+
+# How many taxa have we removed so far? 
+num_ASVs_rm <- ntaxa(raw_physeq) - ntaxa(noMitoChloroCJMock_physeq)
+cat("We removed ", num_ASVs_rm, " ASVs")
+
+# Proportion of original data maintained
+prop_ASV_rm <- 100* ntaxa(noMitoChloroCJMock_physeq)/ntaxa(raw_physeq)
+cat("We retained ", prop_ASV_rm, "% of taxa")
+```
+
+
+## Remove Control samples 
+
+Next, we will need to remove ASVs that seem to be contamination based on our controls
+
+```{r rm-controls, out.width="100%"}
+#3. Control samples.  
+# Create a vector with the control samples 
+
+control_samples <- c("PCR_Blanks", "SR_D096", "SR_D217", "AP_D154", "PCR_Blank")
+
+# Which taxa are in the control samples? 
+control_physeq <- 
+  noMitoChloroCJMock_physeq %>%
+  # Identify control samples
+  subset_samples(., (DNA_ID %in% control_samples)) %>%
+  # make sure to remove the ASVs that were not in the controls 
+  prune_taxa(taxa_sums(.) > 0, .)
+
+# Check out the phyloseq object 
+control_physeq
+
+# vector of control ASVs
+control_ASVs <- 
+  data.frame(control_physeq@tax_table)$ASV
+
+# Plot the abundance of control ASVs across the 4 samples 
+control_physeq %>%
+  plot_bar(., "ASV", fill = "ASV")
+
+# Plot the abundance of control ASVs across the 4 samples 
+control_physeq %>%
+  plot_bar(., "ASV", fill = "DNA_ID")
+
+
+ # Make a phyloseq object with only the control ASVs in it 
+ controlASVs_physeq <- 
+   noMitoChloroCJMock_physeq %>%
+   subset_taxa(., ASV %in% control_ASVs)
+ 
+ # Check it out
+ controlASVs_physeq
+ 
+ # Let's take a look at the plot 
+  controlASVs_physeq %>%
+   ps_mutate(Sample_or_Control = ifelse(DNA_ID%in%control_samples, "Control","Sample")) %>%
+   plot_bar(., "Sample_or_Control", fill="Sample_or_Control")+ 
+  facet_wrap(~ASV, scales = "free") + 
+   labs(title = "All Control ASV Abundance in Samples vs Controls") 
+ 
+# Hmm - these are ASVs that are quite abundant in our samples!
+  
+# I think we should remove these three ASVs:
+  
+asvs_to_remove <- c("ASV_29502", "ASV_35838", "ASV_8480")
+  
+noMitoChloroCJMock_physeq@tax_table %>%
+  data.frame() %>%
+  filter(ASV %in% asvs_to_remove)
+
+noCONTROLSMitoChloroCJMock_physeq <- 
+  noMitoChloroCJMock_physeq %>%
+  subset_taxa(., !(ASV %in% asvs_to_remove))%>%
+  # Now remove control samples
+  subset_samples(., (!DNA_ID %in% control_samples)) %>%
+  # Remove ASVs with 0 counts. 
+  prune_taxa(taxa_sums(.) > 0, .) 
+
+# Check out the phyloseq object 
+noCONTROLSMitoChloroCJMock_physeq
+
+# After filtering we have removed a total of how many ASVs? 
+total_ASVs_rm <- ntaxa(raw_physeq) - ntaxa(noCONTROLSMitoChloroCJMock_physeq)
+total_ASVs_rm
+
+```
+
+
+**Removing ASVs!**  
+
+- There were `r ntaxa(raw_physeq)` ASVs in our raw physeq
+
+- A total of `r total_ASVs_rm` were removed in our filtering steps.
+
+- Now, we have a total of `r ntaxa(noCONTROLSMitoChloroCJMock_physeq)`
+
+# Evaluating reverse complements
+
+```{r}
+
+# Pull out Taxa Table
+tax_table <- tax_table(noCONTROLSMitoChloroCJMock_physeq) %>% as.data.frame()
+
+# Grab ASV Sequences and Names
+asv_names <- tax_table$ASV
+asv_seqs <- tax_table$ASVseqs
+
+asv_rev_comp <- matrix(nrow=length(asv_seqs), ncol = length(asv_seqs)) # Create empty comparison matrix
+
+rownames(asv_rev_comp) <- asv_names
+colnames(asv_rev_comp) <- asv_names
+
+asv_dna <- DNAStringSet(asv_seqs) # Convert sequences to Biostrings
+
+asv_rev_dna <- reverseComplement(asv_dna) # Construct reverse complement
+
+for(i in 1:length(asv_seqs)){ # For each asv sequence...
+  match_vec <- asv_dna[i] == asv_rev_dna # Compare it to the reverse complement of every other sequence...
+  asv_rev_comp[,i] <- match_vec # Write that logical vector as a new column 
+}
+
+
+cat("For",sum(asv_rev_comp) / 2,"ASVs, the reverse complement will need to be removed") # Find how many TRUEs (matches) we have, divide by 2 because each pair occurs twice
+```
+
+Awesome, no reverse complements in our data!
+
+# Evaluate the Sequencing Depth 
+```{r}
+# Calcuate the sum of the seqs in each sample
+seqSums_df <- 
+  noCONTROLSMitoChloroCJMock_physeq %>%
+  otu_table() %>%
+  # Take the sum of each column of the ASV matrix 
+  colSums() %>%
+  data.frame() %>%
+  rownames_to_column(var = "DNA_ID")
+  
+# Fix column name in 2nd column 
+colnames(seqSums_df)[2] <- "TotalSeqs"
+
+seqSums_df_meta <- seqSums_df %>%
+  left_join(track_df_final)
+
+# Plot it 
+# histogram plot 
+seqSums_df_meta %>%
+  ggplot(aes(x = TotalSeqs)) + 
+  geom_histogram(bins = 50) + 
+  labs(title = "Histogram of Raw Sequence Counts per sample")
+
+
+
+min <- min(seqSums_df$TotalSeqs)
+
+total_reads <- sum(seqSums_df$TotalSeqs)
+
+min_sample <- seqSums_df$DNA_ID[seqSums_df$TotalSeqs==min]
+```
+
+The minimum sequencing depth is `r min`reads in sample `r min_sample`
+
+# Evaluating Accuracy
+
+I compare which ASVs I observe in our mock sequencing compared to which ASVs should be present
+
+```{r eval-accuracy}
+# Check the mock commmunity 
+mock_physeq <- noCONTROLSMitoChloroCJMock_physeq %>%
+  subset_samples(.,(DNA_ID=="Zymo_Mock")) %>%
+  prune_taxa(taxa_sums(.) > 0, .)
+
+tax_table(mock_physeq)[,1:8] # Look at what taxa are there
+
+otu_matrix <- otu_table(mock_physeq) %>% as.matrix() # Will use this matrix later
+
+cat("DADA2 inferred", ntaxa(mock_physeq), "ASVs present in the Mock Community.")
+
+
+#Who are they in the mock community? 
+
+mock_seqs <- tax_table(mock_physeq) %>%
+  as.data.frame() %>%
+  select(ASV, ASVseqs)
+
+
+#### Compare our ASVs from the mock community to the reference fasta!
+mock_reference <- getSequences("data/04_Assess_Errors_and_Contamination/mock_amplicons.fasta")
+
+matches <- mock_seqs %>%
+  rowwise() %>%
+  mutate(Match = any(grepl(ASVseqs, mock_reference))) # Check each asv to the mock references
+
+match_asv <- matches %>%
+  filter(Match) %>%
+  pull(ASV) # Pull out asvs that did match reference
+
+nonmatch_asv <- matches %>%
+  filter(!Match) %>%
+  pull(ASV) # Pull out asvs that didn't match reference
+
+total_mock_reads <- sum(otu_matrix)
+matched_reads <- sum(otu_matrix[match_asv])
+err_reads <- sum(otu_matrix[nonmatch_asv])
+
+top_err_reads <- max(otu_matrix[nonmatch_asv])
+
+
+cat("DADA2 inferred ", length(nonmatch_asv), "erroneous ASVs out of the mock community")
+
+err_rate <- err_reads/total_mock_reads
+
+cat("Erroneous matches represented ", 100* err_rate, "% of total reads in the mock")
+
+max_nonmatch <- top_err_reads / total_mock_reads
+
+otu_matrix[match_asv]
+otu_matrix[nonmatch_asv]
+```
+
+There were 8 erroneous ASVs inferred, with no taxonomy assigned below Bacteria. They also don't look anything like the other mock sequences. Our error rate was pretty good at `r 100*err_rate`%. The largest number of reads for an erroneous ASV was `r top_err_reads` reads, which corresponded to a relative abundance of `r 100*max_nonmatch`%. This makes me a little uneasy that some rare ASVs shouldn't be trusted. Other MiSeq data from these ponds showed less diversity, ~10,000 ASVs, so some of these erroneous ASVs could be from our deeper sequencing depth and binned quality scores. That said, deeper sequencing depth should allow us to find more ASVs overall, so it's reasonable that we will have more ASVs in this dataset. Overall, we're going to enter into a grey area in terms of how many ASVs we want to maintain. 
+
+So we're gonna test some combinations of prevalence and abundance that will give us a little more confidence if we do want to work with some rare taxa.
+
+# Remove ASVs too rare to be trustworthy
+
+```{r check-max-abundance}
+max_abund <- noCONTROLSMitoChloroCJMock_physeq %>%
+  otu_table() %>%
+  as.matrix() %>%
+  apply(1,max) 
+
+ggplot(data.frame(reads = max_abund), aes(x = reads)) + 
+  geom_histogram() + 
+  scale_x_log10()
+
+
+ggplot(data.frame(reads = max_abund), aes(x = reads)) + 
+  geom_histogram() + 
+  scale_x_log10(limits = c(1,10))
+
+```
+
+Most taxa are very rare - this makes sense! The question is what prevalence cut-off do we want to use?
+
+
+```{r check-prevalence}
+otu_matrix <- otu_table(noCONTROLSMitoChloroCJMock_physeq) %>%
+  as.matrix()
+
+rowSums( otu_matrix > 0) %>%
+  data.frame(samples_observed = .) %>%
+  ggplot(aes(x = samples_observed)) + 
+  geom_histogram()
+
+prev_vector <- rowSums( otu_matrix > 0)
+
+prev_vector %>%
+  data.frame(samples_observed = .) %>%
+  ggplot(aes(x = samples_observed)) + 
+  geom_histogram() + 
+  scale_x_continuous(limits = c(0,10))
+```
+
+WOW - half of our ASVs are only observed in a single sample!
+
+```{r prevalence-vs-abundance}
+stopifnot(all(names(max_abund) == names(prev_vector)))
+
+expand.grid(c(2:10), c(1:10)) %>%
+  rename(Min_Abund = Var1, Min_Samples = Var2) %>%
+  rowwise()%>%
+  mutate(ASVs = sum(max_abund >= Min_Abund & prev_vector >= Min_Samples)) %>%
+  ggplot(aes(x = Min_Abund, y = Min_Samples,
+             label = ASVs, fill = ASVs)) + 
+  geom_tile() + 
+  geom_text(size = 3, aes(color = ASVs > 13000), show.legend = FALSE)  +
+  scale_fill_viridis_c(option = "inferno") + 
+  scale_color_manual(values = c("white","black")) + 
+  theme(legend.position = "none")
+
+stopifnot(all(names(taxa_sums(noCONTROLSMitoChloroCJMock_physeq))==names(max_abund)))
+
+expand.grid(c(2:10), c(1:10)) %>%
+  rename(Min_Abund = Var1, Min_Samples = Var2) %>%
+  rowwise()%>%
+  mutate(ASVs = sum(taxa_sums(noCONTROLSMitoChloroCJMock_physeq)[max_abund >= Min_Abund & prev_vector >= Min_Samples])/sum(taxa_sums(noCONTROLSMitoChloroCJMock_physeq)),
+         ASVs = round(ASVs, 4)) %>%
+  ggplot(aes(x = Min_Abund, y = Min_Samples,
+             label = ASVs, fill = ASVs)) + 
+  geom_tile() + 
+  geom_text(size = 3, aes(color = ASVs > .99), show.legend = FALSE)  +
+  scale_fill_viridis_c(option = "inferno") + 
+  scale_color_manual(values = c("white","black")) + 
+  theme(legend.position = "none")
+
+
+```
+
+So this is hard - where do we draw the line? Recognizing that this is ultimately arbitrary, I'm going to go with a minimum prevalence of 3 or more samples, and a minimum observed abundance of 5 reads. That way, we'll retain 99.01% of total reads in the dataset, and 11,185 ASVs.
+
+```{r remove-rare-asvs}
+
+nonrare_taxa <- taxa_names(noCONTROLSMitoChloroCJMock_physeq)[max_abund >= 5 & prev_vector >= 3]
+
+preprocessed_physeq <- noCONTROLSMitoChloroCJMock_physeq %>%
+  subset_taxa(ASV %in% nonrare_taxa) %>%
+  subset_taxa(!(ASV %in% nonmatch_asv)) %>%
+  subset_samples(.,(DNA_ID!="Zymo_Mock")) %>%
+  prune_taxa(taxa_sums(.) > 0, .) 
+
+preprocessed_physeq %>%
+  otu_table() %>%
+  as.matrix() %>%
+  apply(1,max) %>%
+  data.frame(reads = .) %>%
+  ggplot(aes(x = reads)) + 
+  geom_histogram() + 
+  scale_x_log10()
+
+```
+
+
+# Save preprocessed phyloseq!
+```{r save-physeq}
+save(preprocessed_physeq, file = "data/04_Assess_Errors_and_Contamination/preprocessed_physeq.RData")
+```
+
+
+# Session Information 
+```{r}
+# Reproducibility
+devtools::session_info()
+```

@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.3.450">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Augustus Pendleton">
+<meta name="dcterms.date" content="2026-06-30">
+
+<title>Organize Metadata</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="06_Organize_Metadata_files/libs/clipboard/clipboard.min.js"></script>
+<script src="06_Organize_Metadata_files/libs/quarto-html/quarto.js"></script>
+<script src="06_Organize_Metadata_files/libs/quarto-html/popper.min.js"></script>
+<script src="06_Organize_Metadata_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="06_Organize_Metadata_files/libs/quarto-html/anchor.min.js"></script>
+<link href="06_Organize_Metadata_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="06_Organize_Metadata_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="06_Organize_Metadata_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="06_Organize_Metadata_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="06_Organize_Metadata_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#load-and-join-data-sheet" id="toc-load-and-join-data-sheet" class="nav-link active" data-scroll-target="#load-and-join-data-sheet">Load and Join Data Sheet</a></li>
+  <li><a href="#bring-in-flow" id="toc-bring-in-flow" class="nav-link" data-scroll-target="#bring-in-flow">Bring in flow</a></li>
+  <li><a href="#bringing-in-holgersen-data" id="toc-bringing-in-holgersen-data" class="nav-link" data-scroll-target="#bringing-in-holgersen-data">Bringing in Holgersen data!</a>
+  <ul class="collapse">
+  <li><a href="#calculate-density-gradient" id="toc-calculate-density-gradient" class="nav-link" data-scroll-target="#calculate-density-gradient">Calculate density gradient</a></li>
+  <li><a href="#working-with-oxygen-data" id="toc-working-with-oxygen-data" class="nav-link" data-scroll-target="#working-with-oxygen-data">Working with oxygen data</a></li>
+  <li><a href="#now-working-with-sonde-data" id="toc-now-working-with-sonde-data" class="nav-link" data-scroll-target="#now-working-with-sonde-data">Now working with sonde data</a></li>
+  </ul></li>
+  <li><a href="#bring-metadata-back-into-phyloseq" id="toc-bring-metadata-back-into-phyloseq" class="nav-link" data-scroll-target="#bring-metadata-back-into-phyloseq">Bring metadata back into phyloseq</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Organize Metadata</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Augustus Pendleton </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">June 30, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+</header>
+
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(fun.gus, phyloseq, openxlsx, rLakeAnalyzer, tidyverse, <span class="at">install =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/05_Build_Tree/trim_tree_physeq.RData"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"code/R/plotting_aesthetics.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<section id="load-and-join-data-sheet" class="level1">
+<h1>Load and Join Data Sheet</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>compiled_schmidt_metadata <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/06_Organize_Metadata/compiled_schmidt_metadata.csv"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>Freezer_Log <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/06_Organize_Metadata/Freezer_Log.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="bring-in-flow" class="level1">
+<h1>Bring in flow</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>clean_flow_res <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/01_Flow_Cytometry/clean_attune_cellcounts.csv"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(Freezer_Log) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(avg_cells_per_ml, Deployment_ID) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>joined_metadata <span class="ot">&lt;-</span> compiled_schmidt_metadata <span class="sc">%&gt;%</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Station_ID =</span> <span class="fu">as.character</span>(Station_ID)) <span class="sc">%&gt;%</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(clean_flow_res)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>track_df <span class="ot">&lt;-</span> trim_tree_physeq <span class="sc">%&gt;%</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample_data</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>() </span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>good_metadata <span class="ot">&lt;-</span> track_df <span class="sc">%&gt;%</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(joined_metadata, <span class="at">by =</span> <span class="st">"DNA_ID"</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>good_metadata <span class="sc">%&gt;%</span> </span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(Deployment_Time)) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Date)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] DNA_ID              input               filtered           
+ [4] denoisedF           denoisedR           merged             
+ [7] nochim              perc_reads_retained Sample_ID          
+[10] Date_Collected      Station_ID          Deployment_Time    
+[13] Deployment_ID       treatment           Depth              
+[16] Date                Time                DateTime           
+[19] avg_cells_per_ml   
+&lt;0 rows&gt; (or 0-length row.names)</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(good_metadata) <span class="ot">&lt;-</span> good_metadata<span class="sc">$</span>DNA_ID</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Check read levels between treatments and depths</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>good_metadata <span class="sc">%&gt;%</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Depth, <span class="at">y =</span> nochim)) <span class="sc">+</span> </span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>() <span class="sc">+</span> </span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_comma</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/06_Organize_Metadata/reads-vs-sampletype-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>good_metadata <span class="sc">%&gt;%</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> treatment, <span class="at">y =</span> nochim)) <span class="sc">+</span> </span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span> </span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>() <span class="sc">+</span> </span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_comma</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/06_Organize_Metadata/reads-vs-sampletype-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Interesting… windscreen ponds do seem like they have greater read depth, but are also quite a bit variable (have some of the lowest sequencing depths)</p>
+</section>
+<section id="bringing-in-holgersen-data" class="level1">
+<h1>Bringing in Holgersen data!</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ponds <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Station_ID =</span> <span class="fu">c</span>(<span class="st">"203"</span>,<span class="st">"206"</span>,<span class="st">"210"</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"205"</span>,<span class="st">"207"</span>,<span class="st">"214"</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"208"</span>,<span class="st">"213"</span>,<span class="st">"215"</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">treatment =</span> <span class="fu">c</span>(<span class="st">"Windscreen"</span>,<span class="st">"Windscreen"</span>,<span class="st">"Windscreen"</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                                  <span class="st">"Circulator"</span>,<span class="st">"Circulator"</span>,<span class="st">"Circulator"</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                                  <span class="st">"Control"</span>,<span class="st">"Control"</span>,<span class="st">"Control"</span>))</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>raw_temp <span class="ot">&lt;-</span> <span class="fu">read.xlsx</span>(<span class="st">"data/06_Organize_Metadata/all_tempdata_2023.xlsx"</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>long_temp <span class="ot">&lt;-</span> raw_temp <span class="sc">%&gt;%</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(wtr_0<span class="fl">.1</span><span class="sc">:</span>wtr_1<span class="fl">.9</span>, <span class="at">names_to =</span> <span class="st">"Depth"</span>, <span class="at">values_to =</span> <span class="st">"Temp"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Depth =</span> <span class="fu">as.numeric</span>(<span class="fu">str_remove</span>(Depth, <span class="st">"wtr_"</span>)),</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">datetime =</span> <span class="fu">as_datetime</span>(datetime, <span class="at">format =</span> <span class="st">"%m/%d/%Y %H:%S"</span>),</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">Hour =</span> <span class="fu">hour</span>(datetime)) <span class="sc">%&gt;%</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">Station_ID =</span> pond) <span class="sc">%&gt;%</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ponds)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>small_meta <span class="ot">&lt;-</span> good_metadata <span class="sc">%&gt;%</span> </span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Sample_ID, Station_ID, DateTime, Depth)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>small_temp <span class="ot">&lt;-</span> long_temp <span class="sc">%&gt;%</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Depth <span class="sc">%in%</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">1.9</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Temp)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Depth =</span> <span class="fu">ifelse</span>(Depth <span class="sc">==</span> .<span class="dv">1</span>, <span class="st">"Surface"</span>,<span class="st">"Bottom"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Station_ID, datetime, Depth, Temp)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>close_joined <span class="ot">&lt;-</span> <span class="fu">left_join</span>(small_meta,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>          small_temp,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>          <span class="at">by =</span> <span class="fu">join_by</span>(Station_ID, Depth, <span class="fu">closest</span>(DateTime <span class="sc">&lt;=</span> datetime)))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>close_joined <span class="sc">%&gt;%</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time_diff =</span> <span class="fu">difftime</span>(DateTime, datetime, <span class="at">units =</span> <span class="st">"hours"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(time_diff) <span class="sc">%&gt;%</span> </span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    Sample_ID Station_ID            DateTime   Depth
+1 AAI_EXP_20230823_205_FP_BW1        205 2023-08-23 09:03:00  Bottom
+2 AAI_EXP_20230725_207_FP_SW1        207 2023-07-25 10:18:00 Surface
+3 AAI_EXP_20230906_205_FP_BW1        205 2023-09-06 10:08:00  Bottom
+4 AAI_EXP_20230511_208_FP_BW1        208 2023-05-11 09:58:00  Bottom
+5 AAI_EXP_20230627_208_FP_SW1        208 2023-06-27 08:46:00 Surface
+6 AAI_EXP_20230627_208_FP_BW1        208 2023-06-27 08:56:00  Bottom
+             datetime   Temp         time_diff
+1 2023-09-11 15:00:00 23.196 -461.950000 hours
+2 2023-08-02 13:00:00 25.416 -194.700000 hours
+3 2023-09-11 15:00:00 23.196 -124.866667 hours
+4 2023-05-12 12:00:50 17.855  -26.047222 hours
+5 2023-06-27 14:00:00 26.879   -5.233333 hours
+6 2023-06-27 14:00:00 22.908   -5.066667 hours</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>close_joined <span class="ot">&lt;-</span> <span class="fu">left_join</span>(small_meta,</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>          small_temp,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">by =</span> <span class="fu">join_by</span>(Station_ID, Depth, <span class="fu">closest</span>(DateTime <span class="sc">&gt;=</span> datetime)))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>close_joined <span class="sc">%&gt;%</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time_diff =</span> <span class="fu">difftime</span>(DateTime, datetime, <span class="at">units =</span> <span class="st">"hours"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(time_diff)) <span class="sc">%&gt;%</span> </span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    Sample_ID Station_ID            DateTime   Depth
+1 AAI_EXP_20230906_205_FP_BW1        205 2023-09-06 10:08:00  Bottom
+2 AAI_EXP_20230725_207_FP_SW1        207 2023-07-25 10:18:00 Surface
+3 AAI_EXP_20230823_205_FP_BW1        205 2023-08-23 09:03:00  Bottom
+4 AAI_EXP_20231004_203_FP_BW1        203 2023-10-04 10:41:00  Bottom
+5 AAI_EXP_20231004_203_FP_SW1        203 2023-10-04 10:40:00 Surface
+6 AAI_EXP_20231004_205_FP_SW1        205 2023-10-04 10:33:00 Surface
+             datetime   Temp        time_diff
+1 2023-08-21 07:00:50 22.429 387.119444 hours
+2 2023-07-18 14:00:10 33.430 164.297222 hours
+3 2023-08-21 07:00:50 22.429  50.036111 hours
+4 2023-10-04 07:00:30 17.950   3.675000 hours
+5 2023-10-04 07:00:30 19.472   3.658333 hours
+6 2023-10-04 07:00:30 19.187   3.541667 hours</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mostly good, with the exception of those three samples. We'll set a limit for those.</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Same problem, regardless of upper or lower closest</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>good_temp_for_join <span class="ot">&lt;-</span> close_joined <span class="sc">%&gt;%</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time_diff =</span> <span class="fu">difftime</span>(DateTime, datetime, <span class="at">units =</span> <span class="st">"hours"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">temperature =</span> <span class="fu">case_when</span>(time_diff <span class="sc">&gt;</span> <span class="dv">50</span> <span class="sc">~</span> <span class="cn">NA</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>                          <span class="cn">TRUE</span> <span class="sc">~</span> Temp)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Sample_ID, temperature)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>good_metadata_temp <span class="ot">&lt;-</span> <span class="fu">left_join</span>(good_metadata, good_temp_for_join)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<section id="calculate-density-gradient" class="level2">
+<h2 class="anchored" data-anchor-id="calculate-density-gradient">Calculate density gradient</h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>hourly_temp <span class="ot">&lt;-</span> long_temp <span class="sc">%&gt;%</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">date</span>(datetime)) <span class="sc">%&gt;%</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Station_ID, Depth, Date, treatment, Hour) <span class="sc">%&gt;%</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">Avg_Time =</span> <span class="fu">mean</span>(datetime),</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">Avg_Temp =</span> <span class="fu">mean</span>(Temp)) <span class="sc">%&gt;%</span> </span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>surfaces <span class="ot">&lt;-</span> hourly_temp <span class="sc">%&gt;%</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Station_ID, Avg_Time) <span class="sc">%&gt;%</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_min</span>(Depth) <span class="sc">%&gt;%</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Station_ID, treatment, Avg_Time, <span class="at">surface_temp =</span> Avg_Temp)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>bottoms <span class="ot">&lt;-</span> hourly_temp <span class="sc">%&gt;%</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Station_ID, Avg_Time) <span class="sc">%&gt;%</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(Depth) <span class="sc">%&gt;%</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Station_ID, treatment, Avg_Time, <span class="at">bottom_temp =</span> Avg_Temp)</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>dens_grads <span class="ot">&lt;-</span> </span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(surfaces, bottoms) <span class="sc">%&gt;%</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">density_gradient =</span> (<span class="fu">water.density</span>(bottom_temp) <span class="sc">-</span>  <span class="fu">water.density</span>(surface_temp)) <span class="sc">/</span> <span class="fl">1.8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>daily_dens <span class="ot">&lt;-</span> dens_grads <span class="sc">%&gt;%</span> </span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">date</span>(Avg_Time)) <span class="sc">%&gt;%</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Station_ID, Date) <span class="sc">%&gt;%</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">avg_density_grad =</span> <span class="fu">mean</span>(density_gradient, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>            <span class="at">mixed =</span> avg_density_grad <span class="sc">&lt;</span> <span class="fl">0.287</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>good_metadata_temp_dens <span class="ot">&lt;-</span> good_metadata_temp <span class="sc">%&gt;%</span></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(daily_dens)</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(daily_dens, <span class="at">file =</span> <span class="st">"data/15_Gas_Correlation/daily_dens.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="working-with-oxygen-data" class="level2">
+<h2 class="anchored" data-anchor-id="working-with-oxygen-data">Working with oxygen data</h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>raw_oxy <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/06_Organize_Metadata/holgerson_do.csv"</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>clean_oxy <span class="ot">&lt;-</span> </span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  raw_oxy <span class="sc">%&gt;%</span> </span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">ymd_hms</span>(datetime)) <span class="sc">%&gt;%</span> </span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>datetime) <span class="sc">%&gt;%</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(pond <span class="sc">!=</span> <span class="dv">211</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(clean_oxy, <span class="at">file =</span> <span class="st">"data/15_Gas_Correlation/clean_oxy.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>small_oxy <span class="ot">&lt;-</span> </span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  clean_oxy <span class="sc">%&gt;%</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">perc_oxy =</span> do_perc,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">Station_ID =</span> <span class="fu">as.character</span>(pond), </span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">Depth =</span> <span class="fu">ifelse</span>(depth <span class="sc">==</span> <span class="st">"s"</span>, <span class="st">"Surface"</span>, <span class="st">"Bottom"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(perc_oxy),</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>         <span class="sc">!</span><span class="fu">is.na</span>(Date)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Station_ID, Depth, perc_oxy, Date)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>close_joined_oxy <span class="ot">&lt;-</span> <span class="fu">left_join</span>(small_meta,</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>          small_oxy,</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>          <span class="at">by =</span> <span class="fu">join_by</span>(Station_ID, Depth, <span class="fu">closest</span>(DateTime <span class="sc">&gt;=</span> Date))) <span class="sc">%&gt;%</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(small_oxy,</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>          <span class="at">by =</span> <span class="fu">join_by</span>(Station_ID, Depth, <span class="fu">closest</span>(DateTime <span class="sc">&lt;=</span> Date))) <span class="sc">%&gt;%</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diff_greater =</span> <span class="fu">abs</span>(<span class="fu">difftime</span>(DateTime, Date.x, <span class="at">units =</span> <span class="st">"hours"</span>)),</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>         <span class="at">diff_minus =</span> <span class="fu">abs</span>(<span class="fu">difftime</span>(DateTime, Date.y, <span class="at">units =</span> <span class="st">"hours"</span>)),</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">diff_greater =</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(diff_greater), <span class="cn">Inf</span>, diff_greater),</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>         <span class="at">diff_minus =</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(diff_minus), <span class="cn">Inf</span>, diff_minus),</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>         <span class="at">pref_greater =</span> <span class="sc">!</span><span class="fu">is.na</span>(perc_oxy.x) <span class="sc">&amp;</span> (diff_greater <span class="sc">&lt;</span> diff_minus),</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">pref_minus =</span> <span class="sc">!</span><span class="fu">is.na</span>(perc_oxy.y) <span class="sc">&amp;</span> (diff_greater <span class="sc">&gt;</span> diff_minus),</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>         <span class="at">perc_oxy =</span> <span class="fu">case_when</span>(pref_greater <span class="sc">~</span> perc_oxy.x,</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>                              pref_minus <span class="sc">~</span> perc_oxy.y,</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>                              <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA</span>))</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>close_joined_oxy <span class="sc">%&gt;%</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(diff_greater)) <span class="sc">%&gt;%</span> </span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     Sample_ID Station_ID            DateTime   Depth
+1  AAI_EXP_20230511_213_FP_BW1        213 2023-05-11 10:09:00  Bottom
+2  AAI_EXP_20230511_214_FP_BW1        214 2023-05-11 10:23:00  Bottom
+3  AAI_EXP_20230511_207_FP_BW1        207 2023-05-11 10:16:00  Bottom
+4  AAI_EXP_20230511_215_FP_BW1        215 2023-05-11 10:32:00  Bottom
+5  AAI_EXP_20230511_208_FP_BW1        208 2023-05-11 09:58:00  Bottom
+6  AAI_EXP_20230511_203_FP_BW1        203 2023-05-11 11:03:00  Bottom
+7  AAI_EXP_20230511_206_FP_BW1        206 2023-05-11 10:43:00  Bottom
+8  AAI_EXP_20230511_210_FP_BW1        210 2023-05-11 09:49:00  Bottom
+9  AAI_EXP_20231004_205_FP_SW1        205 2023-10-04 10:33:00 Surface
+10 AAI_EXP_20230919_205_FP_SW1        205 2023-09-19 10:36:00 Surface
+11 AAI_EXP_20230906_205_FP_SW1        205 2023-09-06 10:07:00 Surface
+12 AAI_EXP_20230823_205_FP_SW1        205 2023-08-23 09:06:00 Surface
+13 AAI_EXP_20230810_205_FP_SW1        205 2023-08-10 12:03:00 Surface
+14 AAI_EXP_20230725_205_FP_SW1        205 2023-07-25 10:29:00 Surface
+15 AAI_EXP_20230710_205_FP_SW1        205 2023-07-10 11:12:00 Surface
+16 AAI_EXP_20230627_205_FP_SW1        205 2023-06-27 10:05:00 Surface
+17 AAI_EXP_20230609_205_FP_BW1        205 2023-06-09 13:15:00  Bottom
+18 AAI_EXP_20230511_203_FP_SW1        203 2023-05-11 10:58:00 Surface
+19 AAI_EXP_20230511_205_FP_BW1        205 2023-05-11 10:51:00  Bottom
+20 AAI_EXP_20230511_205_FP_SW1        205 2023-05-11 10:49:00 Surface
+   perc_oxy.x              Date.x perc_oxy.y              Date.y diff_greater
+1          NA                &lt;NA&gt;   0.953956 2023-05-11 16:07:00          Inf
+2          NA                &lt;NA&gt; 108.291944 2023-05-11 16:03:00          Inf
+3          NA                &lt;NA&gt;   6.134807 2023-05-11 16:10:00          Inf
+4          NA                &lt;NA&gt;  15.048919 2023-05-11 16:07:00          Inf
+5          NA                &lt;NA&gt;  61.560082 2023-05-11 16:02:00          Inf
+6          NA                &lt;NA&gt;  54.344184 2023-05-11 16:06:00          Inf
+7          NA                &lt;NA&gt; 109.954682 2023-05-11 16:07:00          Inf
+8          NA                &lt;NA&gt; 138.149932 2023-05-11 16:07:00          Inf
+9    117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;  2694.600000
+10   117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;  2334.650000
+11   117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;  2022.166667
+12   117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;  1685.150000
+13   117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;  1376.100000
+14   117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;   990.533333
+15   117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;   631.250000
+16   117.4410 2023-06-14 03:57:00         NA                &lt;NA&gt;   318.133333
+17   135.3991 2023-05-29 03:53:00 112.628132 2023-06-14 16:04:00   273.366667
+18   118.0339 2023-05-11 03:56:00 131.466311 2023-05-11 16:02:00     7.033333
+19   121.9065 2023-05-11 03:57:00 127.467580 2023-05-11 16:03:00     6.900000
+20   121.9065 2023-05-11 03:57:00 127.467580 2023-05-11 16:03:00     6.866667
+   diff_minus pref_greater pref_minus   perc_oxy
+1    5.966667        FALSE       TRUE   0.953956
+2    5.666667        FALSE       TRUE 108.291944
+3    5.900000        FALSE       TRUE   6.134807
+4    5.583333        FALSE       TRUE  15.048919
+5    6.066667        FALSE       TRUE  61.560082
+6    5.050000        FALSE       TRUE  54.344184
+7    5.400000        FALSE       TRUE 109.954682
+8    6.300000        FALSE       TRUE 138.149932
+9         Inf         TRUE      FALSE 117.441010
+10        Inf         TRUE      FALSE 117.441010
+11        Inf         TRUE      FALSE 117.441010
+12        Inf         TRUE      FALSE 117.441010
+13        Inf         TRUE      FALSE 117.441010
+14        Inf         TRUE      FALSE 117.441010
+15        Inf         TRUE      FALSE 117.441010
+16        Inf         TRUE      FALSE 117.441010
+17 122.816667        FALSE       TRUE 112.628132
+18   5.066667        FALSE       TRUE 131.466311
+19   5.200000        FALSE       TRUE 127.467580
+20   5.233333        FALSE       TRUE 127.467580</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>close_joined_oxy <span class="sc">%&gt;%</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(diff_minus)) <span class="sc">%&gt;%</span> </span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     Sample_ID Station_ID            DateTime   Depth
+1  AAI_EXP_20230627_205_FP_SW1        205 2023-06-27 10:05:00 Surface
+2  AAI_EXP_20230725_205_FP_SW1        205 2023-07-25 10:29:00 Surface
+3  AAI_EXP_20230823_205_FP_SW1        205 2023-08-23 09:06:00 Surface
+4  AAI_EXP_20230710_205_FP_SW1        205 2023-07-10 11:12:00 Surface
+5  AAI_EXP_20230810_205_FP_SW1        205 2023-08-10 12:03:00 Surface
+6  AAI_EXP_20230906_205_FP_SW1        205 2023-09-06 10:07:00 Surface
+7  AAI_EXP_20231004_205_FP_SW1        205 2023-10-04 10:33:00 Surface
+8  AAI_EXP_20230919_205_FP_SW1        205 2023-09-19 10:36:00 Surface
+9  AAI_EXP_20230609_205_FP_BW1        205 2023-06-09 13:15:00  Bottom
+10 AAI_EXP_20230627_210_FP_SW1        210 2023-06-27 08:33:00 Surface
+11 AAI_EXP_20230627_210_FP_BW1        210 2023-06-27 08:36:00  Bottom
+12 AAI_EXP_20230627_208_FP_SW1        208 2023-06-27 08:46:00 Surface
+13 AAI_EXP_20230627_208_FP_BW1        208 2023-06-27 08:56:00  Bottom
+14 AAI_EXP_20230627_213_FP_BW1        213 2023-06-27 09:12:00  Bottom
+15 AAI_EXP_20230627_213_FP_SW1        213 2023-06-27 09:13:00 Surface
+16 AAI_EXP_20230627_215_FP_BW1        215 2023-06-27 09:20:00  Bottom
+17 AAI_EXP_20230627_214_FP_BW1        214 2023-06-27 09:20:00  Bottom
+18 AAI_EXP_20230627_215_FP_SW1        215 2023-06-27 09:23:00 Surface
+19 AAI_EXP_20230627_214_FP_SW1        214 2023-06-27 09:23:00 Surface
+20 AAI_EXP_20230627_207_FP_BW1        207 2023-06-27 09:48:00  Bottom
+   perc_oxy.x              Date.x perc_oxy.y              Date.y diff_greater
+1  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;   318.133333
+2  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;   990.533333
+3  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;  1685.150000
+4  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;   631.250000
+5  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;  1376.100000
+6  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;  2022.166667
+7  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;  2694.600000
+8  117.441010 2023-06-14 03:57:00         NA                &lt;NA&gt;  2334.650000
+9  135.399132 2023-05-29 03:53:00 112.628132 2023-06-14 16:04:00   273.366667
+10  99.581327 2023-06-27 03:51:00 101.091392 2023-06-27 19:02:00     4.700000
+11   1.028592 2023-06-27 03:52:00   1.479234 2023-06-27 19:01:00     4.733333
+12 116.845187 2023-06-27 03:52:00 103.915470 2023-06-27 19:03:00     4.900000
+13   0.366686 2023-06-27 03:51:00   2.638859 2023-06-27 19:09:00     5.083333
+14   0.021238 2023-06-27 03:59:00   0.074309 2023-06-27 19:06:00     5.216667
+15 117.436338 2023-06-27 03:58:00 123.583453 2023-06-27 19:01:00     5.250000
+16   0.393546 2023-06-27 03:50:00   0.992744 2023-06-27 19:07:00     5.500000
+17   0.000000 2023-06-27 03:59:00   0.437291 2023-06-27 19:07:00     5.350000
+18  99.496072 2023-06-27 03:50:00 113.900974 2023-06-27 19:08:00     5.550000
+19 105.426452 2023-06-27 03:58:00 102.006709 2023-06-27 19:07:00     5.416667
+20   0.572096 2023-06-27 03:52:00   0.582409 2023-06-27 19:06:00     5.933333
+   diff_minus pref_greater pref_minus   perc_oxy
+1         Inf         TRUE      FALSE 117.441010
+2         Inf         TRUE      FALSE 117.441010
+3         Inf         TRUE      FALSE 117.441010
+4         Inf         TRUE      FALSE 117.441010
+5         Inf         TRUE      FALSE 117.441010
+6         Inf         TRUE      FALSE 117.441010
+7         Inf         TRUE      FALSE 117.441010
+8         Inf         TRUE      FALSE 117.441010
+9  122.816667        FALSE       TRUE 112.628132
+10  10.483333         TRUE      FALSE  99.581327
+11  10.416667         TRUE      FALSE   1.028592
+12  10.283333         TRUE      FALSE 116.845187
+13  10.216667         TRUE      FALSE   0.366686
+14   9.900000         TRUE      FALSE   0.021238
+15   9.800000         TRUE      FALSE 117.436338
+16   9.783333         TRUE      FALSE   0.393546
+17   9.783333         TRUE      FALSE   0.000000
+18   9.750000         TRUE      FALSE  99.496072
+19   9.733333         TRUE      FALSE 105.426452
+20   9.300000         TRUE      FALSE   0.572096</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Okay that is pretty good. Let's make sure we don't ahve over 100 hour differences.</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>good_oxy_for_join <span class="ot">&lt;-</span> close_joined_oxy <span class="sc">%&gt;%</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(diff_greater <span class="sc">&lt;</span> <span class="dv">100</span> <span class="sc">&amp;</span> diff_minus <span class="sc">&lt;</span> <span class="dv">100</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Sample_ID, perc_oxy)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(good_oxy_for_join) <span class="co"># We do lose some data</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 163</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>good_metadata_temp_oxy <span class="ot">&lt;-</span> <span class="fu">left_join</span>(good_metadata_temp_dens, good_oxy_for_join)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="now-working-with-sonde-data" class="level2">
+<h2 class="anchored" data-anchor-id="now-working-with-sonde-data">Now working with sonde data</h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>sonde_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/06_Organize_Metadata/NSF_mixing2023_Eureka_Compiled - Sheet1.csv"</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>sonde_raw <span class="sc">%&gt;%</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(date) <span class="sc">%&gt;%</span> <span class="fu">unique</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "4/10/2023"  "4/21/2023"  "4/24/2023"  "5/1/2023"   "5/17/2023" 
+ [6] "5/23/2023"  "5/30/2023"  "6/6/2023"   "6/13/2023"  "6/22/2023" 
+[11] "6/29/2023"  "7/5/2023"   "2023-07-13" "2023-07-19" "2023-07-26"
+[16] "2023-08-02" "8/10/2023"  "2023-08-16" "08/23/23"   "08/30/23"  
+[21] "09/05/23"   "9/11/2023"  "09/27/23"  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>check_dates <span class="ot">&lt;-</span> sonde_raw <span class="sc">%&gt;%</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">date_format =</span> <span class="fu">case_when</span>(<span class="fu">str_starts</span>(date, <span class="st">"2023"</span>) <span class="sc">~</span> <span class="st">"ymd"</span>,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">str_ends</span>(date, <span class="st">"2023"</span>) <span class="sc">~</span> <span class="st">"mdy"</span>,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">str_ends</span>(date, <span class="st">"/23"</span>) <span class="sc">~</span> <span class="st">"mdy"</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"ERROR"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate_wider_delim</span>(time, <span class="at">delim =</span> <span class="st">":"</span>, <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"Hour"</span>,<span class="st">"Minute"</span>, <span class="st">"Second"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Hour =</span> <span class="fu">case_when</span>(<span class="st">`</span><span class="at">am/pm</span><span class="st">`</span> <span class="sc">==</span> <span class="st">"PM"</span><span class="sc">&amp;</span> <span class="fu">as.numeric</span>(Hour<span class="sc">&lt;=</span><span class="dv">11</span>) <span class="sc">~</span> <span class="fu">as.character</span>(<span class="fu">as.numeric</span>(Hour) <span class="sc">+</span> <span class="dv">12</span>),</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>                            <span class="cn">TRUE</span> <span class="sc">~</span> Hour))</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>check_dates <span class="sc">%&gt;%</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_format <span class="sc">==</span> <span class="st">"ERROR"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 0 × 20
+# ℹ 20 variables: date &lt;chr&gt;, Hour &lt;chr&gt;, Minute &lt;chr&gt;, Second &lt;chr&gt;,
+#   am/pm &lt;chr&gt;, temp_c &lt;dbl&gt;, do_perc &lt;dbl&gt;, do_mgl &lt;dbl&gt;, ph &lt;dbl&gt;,
+#   cond &lt;dbl&gt;, orp &lt;dbl&gt;, turb &lt;dbl&gt;, chla &lt;dbl&gt;, nh4 &lt;dbl&gt;, no3 &lt;dbl&gt;,
+#   par &lt;dbl&gt;, pond &lt;dbl&gt;, depth &lt;chr&gt;, notes &lt;chr&gt;, date_format &lt;chr&gt;</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>sonde_good_dates <span class="ot">&lt;-</span> check_dates <span class="sc">%&gt;%</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">case_when</span>(date_format <span class="sc">==</span> <span class="st">"ymd"</span> <span class="sc">~</span> <span class="fu">ymd</span>(date),</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>                          date_format <span class="sc">==</span> <span class="st">"mdy"</span> <span class="sc">~</span> <span class="fu">mdy</span>(date)),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">datetime_str =</span> <span class="fu">paste0</span>(Date, <span class="st">" "</span>, Hour,<span class="st">":"</span>,Minute,<span class="st">":"</span>,Second),</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">datetime =</span> <span class="fu">parse_date_time</span>(datetime_str, <span class="fu">format</span>(<span class="st">"%Y-%m-%d %H:%M:%S"</span>)))</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>sonde_good_dates<span class="sc">$</span>date <span class="sc">%&gt;%</span> <span class="fu">unique</span>() <span class="sc">%&gt;%</span> <span class="fu">length</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 23</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>sonde_good_dates<span class="sc">$</span>Date <span class="sc">%&gt;%</span> <span class="fu">unique</span>() <span class="sc">%&gt;%</span> <span class="fu">length</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 23</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>sonde_good_dates <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">is.na</span>(datetime))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 0 × 23
+# ℹ 23 variables: date &lt;chr&gt;, Hour &lt;chr&gt;, Minute &lt;chr&gt;, Second &lt;chr&gt;,
+#   am/pm &lt;chr&gt;, temp_c &lt;dbl&gt;, do_perc &lt;dbl&gt;, do_mgl &lt;dbl&gt;, ph &lt;dbl&gt;,
+#   cond &lt;dbl&gt;, orp &lt;dbl&gt;, turb &lt;dbl&gt;, chla &lt;dbl&gt;, nh4 &lt;dbl&gt;, no3 &lt;dbl&gt;,
+#   par &lt;dbl&gt;, pond &lt;dbl&gt;, depth &lt;chr&gt;, notes &lt;chr&gt;, date_format &lt;chr&gt;,
+#   Date &lt;date&gt;, datetime_str &lt;chr&gt;, datetime &lt;dttm&gt;</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>sonde_good_dates <span class="sc">%&gt;%</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(temp_c, do_perc, ph, pond, depth, Date, datetime) <span class="sc">%&gt;%</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(depth)) <span class="sc">%&gt;%</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">new_depth =</span> <span class="fu">as.numeric</span>(depth)) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">is.na</span>(new_depth))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 8
+  temp_c do_perc    ph  pond depth Date       datetime            new_depth
+   &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;date&gt;     &lt;dttm&gt;                  &lt;dbl&gt;
+1   23.3    23.4  7.14   213 1 .75 2023-07-13 2023-07-13 12:49:17        NA</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>sonde_good_depth <span class="ot">&lt;-</span> sonde_good_dates <span class="sc">%&gt;%</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(depth)) <span class="sc">%&gt;%</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">depth =</span> <span class="fu">as.numeric</span>(<span class="fu">str_remove</span>(depth, <span class="st">" "</span>)),</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">year_date =</span> <span class="fu">yday</span>(Date)) <span class="sc">%&gt;%</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(temp_c<span class="sc">:</span>depth, Date, datetime, year_date)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>sonde_good_depth <span class="sc">%&gt;%</span> <span class="fu">pull</span>(depth) <span class="sc">%&gt;%</span> <span class="fu">unique</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] 0.25 0.50 0.75 1.00 1.25 1.50 1.75 2.00 2.25 2.20 2.10 1.90 1.60 1.70 1.77
+[16] 1.80 0.00 0.10 1.85 1.65 1.30 1.28 1.52 1.95</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>bottoms <span class="ot">&lt;-</span> sonde_good_depth <span class="sc">%&gt;%</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pond, Date) <span class="sc">%&gt;%</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(depth) <span class="sc">%&gt;%</span> </span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Depth =</span> <span class="st">"Bottom"</span>)</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(bottoms, depth)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 14 × 2
+   depth     n
+   &lt;dbl&gt; &lt;int&gt;
+ 1  1.5      7
+ 2  1.6     18
+ 3  1.65     7
+ 4  1.7     14
+ 5  1.75   121
+ 6  1.77     1
+ 7  1.8      7
+ 8  1.85    13
+ 9  1.9      8
+10  1.95     1
+11  2       27
+12  2.1      2
+13  2.2      2
+14  2.25     3</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>tops <span class="ot">&lt;-</span> sonde_good_depth <span class="sc">%&gt;%</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pond, Date) <span class="sc">%&gt;%</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_min</span>(depth) <span class="sc">%&gt;%</span> </span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Depth =</span> <span class="st">"Surface"</span>)</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(tops, depth)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 2
+  depth     n
+  &lt;dbl&gt; &lt;int&gt;
+1  0        9
+2  0.25   221
+3  0.5      3</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>small_sonde <span class="ot">&lt;-</span> <span class="fu">rbind</span>(tops, bottoms) <span class="sc">%&gt;%</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">sonde_temp =</span> temp_c, </span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">sonde_perc_oxy =</span> do_perc) <span class="sc">%&gt;%</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Station_ID =</span> <span class="fu">as.character</span>(pond)) <span class="sc">%&gt;%</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(sonde_temp<span class="sc">:</span>Station_ID, datetime, Depth)</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>close_joined_sonde <span class="ot">&lt;-</span> <span class="fu">left_join</span>(small_meta,</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>          small_sonde,</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>          <span class="at">by =</span> <span class="fu">join_by</span>(Station_ID, Depth, <span class="fu">closest</span>(DateTime <span class="sc">&gt;=</span> datetime))) <span class="sc">%&gt;%</span></span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(small_sonde,</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>          <span class="at">by =</span> <span class="fu">join_by</span>(Station_ID, Depth, <span class="fu">closest</span>(DateTime <span class="sc">&lt;=</span> datetime))) <span class="sc">%&gt;%</span></span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diff_greater =</span> <span class="fu">abs</span>(<span class="fu">difftime</span>(DateTime, datetime.x, <span class="at">units =</span> <span class="st">"days"</span>)),</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">diff_minus =</span> <span class="fu">abs</span>(<span class="fu">difftime</span>(DateTime, datetime.y, <span class="at">units =</span> <span class="st">"days"</span>)),</span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>         <span class="at">diff_greater =</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(diff_greater), <span class="cn">Inf</span>, diff_greater),</span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>         <span class="at">diff_minus =</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(diff_minus), <span class="cn">Inf</span>, diff_minus),</span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">pref =</span> <span class="fu">case_when</span>(<span class="fu">is.na</span>(orp.x) <span class="sc">&amp;</span> <span class="fu">is.na</span>(orp.y) <span class="sc">&amp;</span> (diff_greater <span class="sc">&lt;</span> diff_minus) <span class="sc">~</span> <span class="st">"lose_lose_greater"</span>,</span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">is.na</span>(orp.x) <span class="sc">&amp;</span> <span class="fu">is.na</span>(orp.y) <span class="sc">&amp;</span> (diff_greater <span class="sc">&gt;</span> diff_minus) <span class="sc">~</span> <span class="st">"lose_lose_minus"</span>,</span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>                          <span class="sc">!</span><span class="fu">is.na</span>(orp.x) <span class="sc">&amp;</span> (diff_greater <span class="sc">&lt;</span> diff_minus) <span class="sc">~</span> <span class="st">"greater"</span>,</span>
+<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>                          <span class="sc">!</span><span class="fu">is.na</span>(orp.y) <span class="sc">&amp;</span> (diff_greater <span class="sc">&gt;</span> diff_minus) <span class="sc">~</span> <span class="st">"minus"</span>,</span>
+<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">is.na</span>(orp.x) <span class="sc">~</span> <span class="st">"minus_replace"</span>,</span>
+<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">is.na</span>(orp.y) <span class="sc">~</span> <span class="st">"greater_replace"</span>))</span>
+<span id="cb44-23"><a href="#cb44-23" aria-hidden="true" tabindex="-1"></a>close_joined_sonde <span class="sc">%&gt;%</span></span>
+<span id="cb44-24"><a href="#cb44-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> diff_greater, <span class="at">y =</span> diff_minus)) <span class="sc">+</span> </span>
+<span id="cb44-25"><a href="#cb44-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb44-26"><a href="#cb44-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>pref)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/06_Organize_Metadata/joining-sonde-to-metadata-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># I don't think we should keep stuff that's more than six days</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (so that the sonde measurement is for sure closer to that sample than to another sample)</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>clean_sonde_for_join <span class="ot">&lt;-</span> </span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  close_joined_sonde <span class="sc">%&gt;%</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">keep =</span> <span class="fu">case_when</span>(pref <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"greater"</span>,<span class="st">"greater_replace"</span>, <span class="st">"lose_lose_greater"</span>) <span class="sc">~</span> <span class="st">"</span><span class="sc">\\</span><span class="st">.x"</span>,</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>                          pref <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"minus"</span>,<span class="st">"minus_replace"</span>,<span class="st">"lose_lose_minus"</span>) <span class="sc">~</span> <span class="st">"</span><span class="sc">\\</span><span class="st">.y"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">diff.x =</span> diff_greater,</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">diff.y =</span> diff_minus) <span class="sc">%&gt;%</span></span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="fu">c</span>(<span class="fu">ends_with</span>(<span class="st">".x"</span>), <span class="fu">ends_with</span>(<span class="st">".y"</span>)), <span class="at">names_to =</span> <span class="st">"Variable"</span>, <span class="at">values_to =</span> <span class="st">"Measurement"</span>,</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>               <span class="at">values_transform =</span> as.character) <span class="sc">%&gt;%</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(Variable, keep)) <span class="sc">%&gt;%</span></span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Variable =</span> <span class="fu">str_remove</span>(Variable, <span class="st">"</span><span class="sc">\\</span><span class="st">.y|</span><span class="sc">\\</span><span class="st">.x"</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> Variable, <span class="at">values_from =</span> Measurement) <span class="sc">%&gt;%</span></span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Sample_ID, sonde_temp<span class="sc">:</span>par, diff) <span class="sc">%&gt;%</span></span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(sonde_temp<span class="sc">:</span>diff, as.numeric)) <span class="sc">%&gt;%</span></span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(diff <span class="sc">&lt;=</span> <span class="dv">6</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>diff)</span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(clean_sonde_for_join)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 126</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>clean_sonde_for_join <span class="sc">%&gt;%</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(sonde_temp<span class="sc">:</span>par, \(x)<span class="fu">sum</span>(<span class="fu">is.na</span>(x))))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 11
+  sonde_temp sonde_perc_oxy do_mgl    ph  cond   orp  turb  chla   nh4   no3
+       &lt;int&gt;          &lt;int&gt;  &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;
+1          0              0     36     0     0    36    36    36    36    36
+# ℹ 1 more variable: par &lt;int&gt;</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>good_metadata_temp_oxy_sonde <span class="ot">&lt;-</span> <span class="fu">left_join</span>(good_metadata_temp_oxy, clean_sonde_for_join)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(good_metadata_temp_oxy_sonde) <span class="ot">&lt;-</span> good_metadata_temp_oxy_sonde<span class="sc">$</span>DNA_ID</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Okay, we did pretty good! We have sonde measurements within six days of 126 of our samples. 36 of those days we lack some of the water chemistry. Still, it’s a start.</p>
+</section>
+</section>
+<section id="bring-metadata-back-into-phyloseq" class="level1">
+<h1>Bring metadata back into phyloseq</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>meta_physeq <span class="ot">&lt;-</span> trim_tree_physeq</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sample_data</span>(meta_physeq) <span class="ot">&lt;-</span> good_metadata_temp_oxy_sonde</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(meta_physeq, <span class="at">file =</span>  <span class="st">"data/06_Organize_Metadata/meta_physeq.RData"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">session_info</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.3.3 (2024-02-29)
+ os       Rocky Linux 9.5 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       America/New_York
+ date     2026-06-30
+ pandoc   3.1.1 @ /usr/lib/rstudio-server/bin/quarto/bin/tools/ (via rmarkdown)
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ ! package          * version    date (UTC) lib source
+ P abind              1.4-8      2024-09-12 [?] CRAN (R 4.3.2)
+ P ade4               1.7-22     2023-02-06 [?] CRAN (R 4.3.2)
+   ape                5.8-1      2024-12-16 [1] CRAN (R 4.3.2)
+ P Biobase            2.62.0     2023-10-24 [?] Bioconductor
+   BiocGenerics       0.48.1     2023-11-01 [1] Bioconductor
+ P BiocManager        1.30.25    2024-08-28 [?] CRAN (R 4.3.2)
+ P biomformat         1.30.0     2023-10-24 [?] Bioconductor
+ P Biostrings         2.70.3     2024-03-13 [?] Bioconduc~
+ P bit                4.5.0.1    2024-12-03 [?] CRAN (R 4.3.2)
+ P bit64              4.6.0-1    2025-01-16 [?] CRAN (R 4.3.2)
+   bitops             1.0-9      2024-10-03 [1] CRAN (R 4.3.2)
+ P cachem             1.1.0      2024-05-16 [?] CRAN (R 4.3.2)
+ P cli                3.6.3      2024-06-21 [?] CRAN (R 4.3.2)
+ P cluster            2.1.6      2023-12-01 [?] CRAN (R 4.3.3)
+ P codetools          0.2-19     2023-02-01 [?] CRAN (R 4.3.3)
+   colorspace         2.1-1      2024-07-26 [1] CRAN (R 4.3.2)
+   crayon             1.5.3      2024-06-20 [1] CRAN (R 4.3.2)
+   data.table         1.16.4     2024-12-06 [1] CRAN (R 4.3.2)
+ P devtools           2.4.5      2022-10-11 [?] CRAN (R 4.3.2)
+   digest             0.6.37     2024-08-19 [1] CRAN (R 4.3.2)
+ P dplyr            * 1.1.4      2023-11-17 [?] CRAN (R 4.3.2)
+ P ellipsis           0.3.2      2021-04-29 [?] CRAN (R 4.3.2)
+   evaluate           1.0.3      2025-01-10 [1] CRAN (R 4.3.2)
+ P extraDistr         1.10.0     2023-11-30 [?] CRAN (R 4.3.2)
+   farver             2.1.2      2024-05-13 [1] CRAN (R 4.3.2)
+   fastmap            1.2.0      2024-05-15 [1] CRAN (R 4.3.2)
+ P forcats          * 1.0.0      2023-01-29 [?] CRAN (R 4.3.2)
+ P foreach            1.5.2      2022-02-02 [?] CRAN (R 4.3.2)
+   fs                 1.6.5      2024-10-30 [1] CRAN (R 4.3.2)
+ P fun.gus          * 0.5.1      2025-05-16 [?] Github (MarschmiLab/fun.gus@ad8bd98)
+ P furrr              0.3.1      2022-08-15 [?] CRAN (R 4.3.2)
+   future             1.69.0     2026-01-16 [1] CRAN (R 4.3.3)
+   generics           0.1.3      2022-07-05 [1] CRAN (R 4.3.2)
+ P GenomeInfoDb       1.38.8     2024-03-15 [?] Bioconduc~
+   GenomeInfoDbData   1.2.11     2025-01-21 [1] Bioconductor
+ P ggplot2          * 4.0.2      2026-02-03 [?] CRAN (R 4.3.3)
+   globals            0.19.0     2026-02-02 [1] CRAN (R 4.3.3)
+   glue               1.8.0      2024-09-30 [1] CRAN (R 4.3.2)
+ P gtable             0.3.6      2024-10-25 [?] CRAN (R 4.3.2)
+ P hillR              0.5.2      2023-08-19 [?] CRAN (R 4.3.2)
+ P hms                1.1.3      2023-03-21 [?] CRAN (R 4.3.2)
+ P htmltools          0.5.8.1    2024-04-04 [?] CRAN (R 4.3.2)
+ P htmlwidgets        1.6.4      2023-12-06 [?] CRAN (R 4.3.2)
+ P httpuv             1.6.15     2024-03-26 [?] CRAN (R 4.3.2)
+ P igraph             2.1.3      2025-01-07 [?] CRAN (R 4.3.2)
+ P IRanges            2.36.0     2023-10-24 [?] Bioconductor
+   iterators          1.0.14     2022-02-05 [1] CRAN (R 4.3.2)
+   jsonlite           1.8.9      2024-09-20 [1] CRAN (R 4.3.2)
+ P knitr              1.49       2024-11-08 [?] CRAN (R 4.3.2)
+   labeling           0.4.3      2023-08-29 [1] CRAN (R 4.3.2)
+ P later              1.4.1      2024-11-27 [?] CRAN (R 4.3.2)
+ P lattice            0.22-5     2023-10-24 [?] CRAN (R 4.3.3)
+ P lifecycle          1.0.4      2023-11-07 [?] CRAN (R 4.3.2)
+ P listenv            0.9.1      2024-01-29 [?] CRAN (R 4.3.2)
+ P lubridate        * 1.9.4      2024-12-08 [?] CRAN (R 4.3.2)
+   magrittr           2.0.3      2022-03-30 [1] CRAN (R 4.3.2)
+ P MASS               7.3-60.0.1 2024-01-13 [?] CRAN (R 4.3.3)
+ P Matrix             1.6-5      2024-01-11 [?] CRAN (R 4.3.3)
+ P memoise            2.0.1      2021-11-26 [?] CRAN (R 4.3.2)
+ P mgcv               1.9-1      2023-12-21 [?] CRAN (R 4.3.3)
+   mime               0.12       2021-09-28 [1] CRAN (R 4.3.2)
+ P miniUI             0.1.1.1    2018-05-18 [?] CRAN (R 4.3.2)
+ P multtest           2.58.0     2023-10-24 [?] Bioconductor
+ P NatParksPalettes * 0.2.0      2022-10-09 [?] CRAN (R 4.3.2)
+ P nlme               3.1-164    2023-11-27 [?] CRAN (R 4.3.3)
+ P openxlsx         * 4.2.7.1    2024-09-20 [?] CRAN (R 4.3.2)
+ P pacman             0.5.1      2019-03-11 [?] CRAN (R 4.3.2)
+   parallelly         1.46.1     2026-01-08 [1] CRAN (R 4.3.3)
+   permute            0.9-7      2022-01-27 [1] CRAN (R 4.3.2)
+   phyloseq         * 1.46.0     2023-10-24 [1] Bioconductor
+ P pillar             1.10.1     2025-01-07 [?] CRAN (R 4.3.2)
+ P pkgbuild           1.4.6      2025-01-16 [?] CRAN (R 4.3.2)
+   pkgconfig          2.0.3      2019-09-22 [1] CRAN (R 4.3.2)
+ P pkgload            1.4.0      2024-06-28 [?] CRAN (R 4.3.2)
+ P plyr               1.8.9      2023-10-02 [?] CRAN (R 4.3.2)
+ P profvis            0.4.0      2024-09-20 [?] CRAN (R 4.3.2)
+ P promises           1.3.2      2024-11-28 [?] CRAN (R 4.3.2)
+ P purrr            * 1.2.1      2026-01-09 [?] CRAN (R 4.3.3)
+   R6                 2.5.1      2021-08-19 [1] CRAN (R 4.3.2)
+   RColorBrewer       1.1-3      2022-04-03 [1] CRAN (R 4.3.2)
+ P Rcpp               1.0.13-1   2024-11-02 [?] RSPM (R 4.3.3)
+   RCurl              1.98-1.16  2024-07-11 [1] CRAN (R 4.3.2)
+ P readr            * 2.1.5      2024-01-10 [?] CRAN (R 4.3.2)
+ P remotes            2.5.0      2024-03-17 [?] CRAN (R 4.3.2)
+   renv               1.0.5      2024-02-29 [1] CRAN (R 4.3.2)
+ P reshape2           1.4.4      2020-04-09 [?] CRAN (R 4.3.2)
+ P rhdf5              2.46.1     2023-11-29 [?] Bioconduc~
+   rhdf5filters       1.14.1     2023-11-06 [1] Bioconductor
+   Rhdf5lib           1.24.2     2024-02-07 [1] Bioconductor 3.18 (R 4.3.2)
+ P rLakeAnalyzer    * 1.11.4.1   2019-06-09 [?] CRAN (R 4.3.3)
+ P rlang              1.1.7      2026-01-09 [?] CRAN (R 4.3.3)
+ P rmarkdown          2.29       2024-11-04 [?] CRAN (R 4.3.2)
+ P rstudioapi         0.17.1     2024-10-22 [?] CRAN (R 4.3.2)
+   S4Vectors          0.40.2     2023-11-23 [1] Bioconductor 3.18 (R 4.3.2)
+   S7                 0.2.1      2025-11-14 [1] CRAN (R 4.3.3)
+ P scales             1.4.0      2025-04-24 [?] RSPM (R 4.3.3)
+ P sessioninfo        1.2.2      2021-12-06 [?] CRAN (R 4.3.2)
+ P shiny              1.10.0     2024-12-14 [?] CRAN (R 4.3.2)
+   stringi            1.8.4      2024-05-06 [1] CRAN (R 4.3.2)
+ P stringr          * 1.5.1      2023-11-14 [?] CRAN (R 4.3.2)
+ P survival           3.5-8      2024-02-14 [?] CRAN (R 4.3.3)
+ P tibble           * 3.2.1      2023-03-20 [?] CRAN (R 4.3.2)
+ P tidyr            * 1.3.1      2024-01-24 [?] CRAN (R 4.3.2)
+ P tidyselect         1.2.1      2024-03-11 [?] CRAN (R 4.3.2)
+ P tidyverse        * 2.0.0      2023-02-22 [?] CRAN (R 4.3.2)
+ P timechange         0.3.0      2024-01-18 [?] CRAN (R 4.3.2)
+ P tzdb               0.5.0      2025-03-15 [?] CRAN (R 4.3.3)
+ P urlchecker         1.0.1      2021-11-30 [?] CRAN (R 4.3.2)
+ P usethis            3.1.0      2024-11-26 [?] CRAN (R 4.3.2)
+   utf8               1.2.4      2023-10-22 [1] CRAN (R 4.3.2)
+ P vctrs              0.6.5      2023-12-01 [?] CRAN (R 4.3.2)
+ P vegan              2.6-8      2024-08-28 [?] CRAN (R 4.3.2)
+ P vroom              1.6.5      2023-12-05 [?] CRAN (R 4.3.2)
+ P wacolors         * 0.3.1      2022-03-01 [?] CRAN (R 4.3.2)
+   withr              3.0.2      2024-10-28 [1] CRAN (R 4.3.2)
+   xfun               0.50       2025-01-07 [1] CRAN (R 4.3.2)
+   xtable             1.8-4      2019-04-21 [1] CRAN (R 4.3.2)
+ P XVector            0.42.0     2023-10-24 [?] Bioconductor
+ P yaml               2.3.10     2024-07-26 [?] CRAN (R 4.3.2)
+ P zip                2.3.1      2024-01-27 [?] CRAN (R 4.3.2)
+   zlibbioc           1.48.2     2024-03-13 [1] Bioconductor 3.18 (R 4.3.2)
+
+ [1] /local/workdir/arp277/Pendleton_2026_PondStratification_Methane/renv/library/R-4.3/x86_64-pc-linux-gnu
+ [2] /home/arp277/.cache/R/renv/sandbox/R-4.3/x86_64-pc-linux-gnu/fd835031
+
+ P ── Loaded and on-disk path mismatch.
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+</body></html>

@@ -1,0 +1,415 @@
+
+---
+title: "Organize Metadata" 
+author: "Augustus Pendleton"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+knitr: 
+  opts_chunk: 
+    fig.path: ../figures/06_Organize_Metadata/
+editor_options: 
+  chunk_output_type: console
+---
+
+
+```{r loading-packages}
+
+pacman::p_load(fun.gus, phyloseq, openxlsx, rLakeAnalyzer, tidyverse, install = FALSE)
+
+```
+
+
+```{r loading-data}
+
+load("data/05_Build_Tree/trim_tree_physeq.RData")
+
+source("code/R/plotting_aesthetics.R")
+
+```
+
+# Load and Join Data Sheet
+
+```{r loading-metadata, eval = TRUE}
+
+compiled_schmidt_metadata <- read_csv("data/06_Organize_Metadata/compiled_schmidt_metadata.csv")
+
+Freezer_Log <- read_csv("data/06_Organize_Metadata/Freezer_Log.csv")
+```
+
+# Bring in flow
+
+```{r flow}
+
+clean_flow_res <- read_csv("data/01_Flow_Cytometry/clean_attune_cellcounts.csv") %>%
+  left_join(Freezer_Log) %>%
+  select(avg_cells_per_ml, Deployment_ID) 
+
+
+
+```
+
+```{r joined-metadata}
+
+joined_metadata <- compiled_schmidt_metadata %>%
+  mutate(Station_ID = as.character(Station_ID)) %>%
+  left_join(clean_flow_res)
+
+track_df <- trim_tree_physeq %>%
+  sample_data() %>%
+  data.frame() 
+
+
+good_metadata <- track_df %>%
+  left_join(joined_metadata, by = "DNA_ID")
+
+good_metadata %>% 
+  filter(is.na(Deployment_Time)) %>% 
+  arrange(Date)
+
+rownames(good_metadata) <- good_metadata$DNA_ID
+
+```
+
+Check read levels between treatments and depths
+
+```{r reads-vs-sampletype}
+
+good_metadata %>%
+  ggplot(aes(x = Depth, y = nochim)) + 
+  geom_boxplot() +
+  geom_jitter() + 
+  scale_y_continuous(labels = scales::label_comma())
+
+good_metadata %>%
+  ggplot(aes(x = treatment, y = nochim)) + 
+  geom_boxplot() + 
+  geom_jitter() + 
+  scale_y_continuous(labels = scales::label_comma())
+```
+
+Interesting... windscreen ponds do seem like they have greater read depth, but are also quite a bit variable (have some of the lowest sequencing depths)
+
+# Bringing in Holgersen data!
+
+```{r cleaning-temp-data}
+
+ponds <- data.frame(Station_ID = c("203","206","210",
+                             "205","207","214",
+                             "208","213","215"),
+                    treatment = c("Windscreen","Windscreen","Windscreen",
+                                  "Circulator","Circulator","Circulator",
+                                  "Control","Control","Control"))
+
+raw_temp <- read.xlsx("data/06_Organize_Metadata/all_tempdata_2023.xlsx")
+
+long_temp <- raw_temp %>%
+  pivot_longer(wtr_0.1:wtr_1.9, names_to = "Depth", values_to = "Temp") %>%
+  mutate(Depth = as.numeric(str_remove(Depth, "wtr_")),
+         datetime = as_datetime(datetime, format = "%m/%d/%Y %H:%S"),
+         Hour = hour(datetime)) %>%
+  rename(Station_ID = pond) %>%
+  left_join(ponds)
+
+```
+
+```{r finding-closest-temp-data}
+
+small_meta <- good_metadata %>% 
+  select(Sample_ID, Station_ID, DateTime, Depth)
+
+small_temp <- long_temp %>%
+  filter(Depth %in% c(0.1, 1.9)) %>%
+  filter(!is.na(Temp)) %>%
+  mutate(Depth = ifelse(Depth == .1, "Surface","Bottom")) %>%
+  select(Station_ID, datetime, Depth, Temp)
+
+
+close_joined <- left_join(small_meta,
+          small_temp,
+          by = join_by(Station_ID, Depth, closest(DateTime <= datetime)))
+
+
+close_joined %>%
+  mutate(time_diff = difftime(DateTime, datetime, units = "hours")) %>%
+  arrange(time_diff) %>% 
+  head()
+
+
+close_joined <- left_join(small_meta,
+          small_temp,
+          by = join_by(Station_ID, Depth, closest(DateTime >= datetime)))
+
+
+close_joined %>%
+  mutate(time_diff = difftime(DateTime, datetime, units = "hours")) %>%
+  arrange(desc(time_diff)) %>% 
+  head()
+
+# Mostly good, with the exception of those three samples. We'll set a limit for those.
+# Same problem, regardless of upper or lower closest
+
+good_temp_for_join <- close_joined %>%
+  mutate(time_diff = difftime(DateTime, datetime, units = "hours")) %>%
+  mutate(temperature = case_when(time_diff > 50 ~ NA,
+                          TRUE ~ Temp)) %>%
+  select(Sample_ID, temperature)
+
+good_metadata_temp <- left_join(good_metadata, good_temp_for_join)
+
+```
+
+## Calculate density gradient
+
+```{r calculate_water_density}
+
+hourly_temp <- long_temp %>%
+  mutate(Date = date(datetime)) %>%
+  group_by(Station_ID, Depth, Date, treatment, Hour) %>%
+  summarize(Avg_Time = mean(datetime),
+            Avg_Temp = mean(Temp)) %>% 
+  ungroup()
+
+surfaces <- hourly_temp %>%
+  group_by(Station_ID, Avg_Time) %>%
+  slice_min(Depth) %>%
+  select(Station_ID, treatment, Avg_Time, surface_temp = Avg_Temp)
+
+
+bottoms <- hourly_temp %>%
+  group_by(Station_ID, Avg_Time) %>%
+  slice_max(Depth) %>%
+  select(Station_ID, treatment, Avg_Time, bottom_temp = Avg_Temp)
+
+dens_grads <- 
+  inner_join(surfaces, bottoms) %>%
+  mutate(density_gradient = (water.density(bottom_temp) -  water.density(surface_temp)) / 1.8) %>%
+  ungroup()
+
+daily_dens <- dens_grads %>% 
+  mutate(Date = date(Avg_Time)) %>%
+  group_by(Station_ID, Date) %>%
+  summarize(avg_density_grad = mean(density_gradient, na.rm = TRUE),
+            mixed = avg_density_grad < 0.287) %>%
+  ungroup()
+
+good_metadata_temp_dens <- good_metadata_temp %>%
+  left_join(daily_dens)
+
+
+```
+
+
+## Working with oxygen data
+
+```{r cleaning-oxygen}
+
+raw_oxy <- read_csv("data/06_Organize_Metadata/holgerson_do.csv")
+
+clean_oxy <- 
+  raw_oxy %>% 
+  mutate(Date = ymd_hms(datetime)) %>% 
+  select(-datetime) %>%
+  filter(pond != 211)
+
+write_csv(clean_oxy, file = "data/15_Gas_Correlation/clean_oxy.csv")
+
+```
+
+```{r finding-closest-oxy-data}
+
+small_oxy <- 
+  clean_oxy %>%
+  mutate(perc_oxy = do_perc,
+         Station_ID = as.character(pond), 
+         Depth = ifelse(depth == "s", "Surface", "Bottom")) %>%
+  filter(!is.na(perc_oxy),
+         !is.na(Date)) %>%
+  select(Station_ID, Depth, perc_oxy, Date)
+
+close_joined_oxy <- left_join(small_meta,
+          small_oxy,
+          by = join_by(Station_ID, Depth, closest(DateTime >= Date))) %>%
+  left_join(small_oxy,
+          by = join_by(Station_ID, Depth, closest(DateTime <= Date))) %>%
+  mutate(diff_greater = abs(difftime(DateTime, Date.x, units = "hours")),
+         diff_minus = abs(difftime(DateTime, Date.y, units = "hours")),
+         diff_greater = ifelse(is.na(diff_greater), Inf, diff_greater),
+         diff_minus = ifelse(is.na(diff_minus), Inf, diff_minus),
+         pref_greater = !is.na(perc_oxy.x) & (diff_greater < diff_minus),
+         pref_minus = !is.na(perc_oxy.y) & (diff_greater > diff_minus),
+         perc_oxy = case_when(pref_greater ~ perc_oxy.x,
+                              pref_minus ~ perc_oxy.y,
+                              TRUE ~ NA))
+  
+
+close_joined_oxy %>%
+  arrange(desc(diff_greater)) %>% 
+  head(20)
+
+close_joined_oxy %>%
+  arrange(desc(diff_minus)) %>% 
+  head(20)
+
+# Okay that is pretty good. Let's make sure we don't ahve over 100 hour differences.
+
+good_oxy_for_join <- close_joined_oxy %>%
+  filter(diff_greater < 100 & diff_minus < 100) %>%
+  select(Sample_ID, perc_oxy)
+
+
+nrow(good_oxy_for_join) # We do lose some data
+
+good_metadata_temp_oxy <- left_join(good_metadata_temp_dens, good_oxy_for_join)
+
+```
+
+
+## Now working with sonde data
+
+```{r reading-sondes}
+
+sonde_raw <- read_csv("data/06_Organize_Metadata/NSF_mixing2023_Eureka_Compiled - Sheet1.csv")
+
+sonde_raw %>%
+  pull(date) %>% unique()
+
+check_dates <- sonde_raw %>%
+  mutate(date_format = case_when(str_starts(date, "2023") ~ "ymd",
+                                 str_ends(date, "2023") ~ "mdy",
+                                 str_ends(date, "/23") ~ "mdy",
+                                 TRUE ~ "ERROR")) %>%
+  separate_wider_delim(time, delim = ":", names = c("Hour","Minute", "Second")) %>%
+    mutate(Hour = case_when(`am/pm` == "PM"& as.numeric(Hour<=11) ~ as.character(as.numeric(Hour) + 12),
+                            TRUE ~ Hour))
+
+check_dates %>%
+  filter(date_format == "ERROR")
+
+sonde_good_dates <- check_dates %>%
+  mutate(Date = case_when(date_format == "ymd" ~ ymd(date),
+                          date_format == "mdy" ~ mdy(date)),
+         datetime_str = paste0(Date, " ", Hour,":",Minute,":",Second),
+         datetime = parse_date_time(datetime_str, format("%Y-%m-%d %H:%M:%S")))
+
+
+
+sonde_good_dates$date %>% unique() %>% length()
+sonde_good_dates$Date %>% unique() %>% length()
+sonde_good_dates %>% filter(is.na(datetime))
+
+sonde_good_dates %>%
+  select(temp_c, do_perc, ph, pond, depth, Date, datetime) %>%
+  filter(!is.na(depth)) %>%
+  mutate(new_depth = as.numeric(depth)) %>% filter(is.na(new_depth))
+
+
+
+
+sonde_good_depth <- sonde_good_dates %>%
+  filter(!is.na(depth)) %>%
+  mutate(depth = as.numeric(str_remove(depth, " ")),
+         year_date = yday(Date)) %>%
+  select(temp_c:depth, Date, datetime, year_date)
+
+
+```
+
+```{r joining-sonde-to-metadata}
+
+sonde_good_depth %>% pull(depth) %>% unique()
+
+bottoms <- sonde_good_depth %>%
+  group_by(pond, Date) %>%
+  slice_max(depth) %>% 
+  ungroup() %>%
+  mutate(Depth = "Bottom")
+
+count(bottoms, depth)
+
+tops <- sonde_good_depth %>%
+  group_by(pond, Date) %>%
+  slice_min(depth) %>% 
+  ungroup() %>%
+  mutate(Depth = "Surface")
+
+count(tops, depth)
+
+small_sonde <- rbind(tops, bottoms) %>%
+  rename(sonde_temp = temp_c, 
+         sonde_perc_oxy = do_perc) %>%
+  mutate(Station_ID = as.character(pond)) %>%
+  select(sonde_temp:Station_ID, datetime, Depth)
+
+
+close_joined_sonde <- left_join(small_meta,
+          small_sonde,
+          by = join_by(Station_ID, Depth, closest(DateTime >= datetime))) %>%
+  left_join(small_sonde,
+          by = join_by(Station_ID, Depth, closest(DateTime <= datetime))) %>%
+  mutate(diff_greater = abs(difftime(DateTime, datetime.x, units = "days")),
+         diff_minus = abs(difftime(DateTime, datetime.y, units = "days")),
+         diff_greater = ifelse(is.na(diff_greater), Inf, diff_greater),
+         diff_minus = ifelse(is.na(diff_minus), Inf, diff_minus),
+         pref = case_when(is.na(orp.x) & is.na(orp.y) & (diff_greater < diff_minus) ~ "lose_lose_greater",
+                          is.na(orp.x) & is.na(orp.y) & (diff_greater > diff_minus) ~ "lose_lose_minus",
+                          !is.na(orp.x) & (diff_greater < diff_minus) ~ "greater",
+                          !is.na(orp.y) & (diff_greater > diff_minus) ~ "minus",
+                          is.na(orp.x) ~ "minus_replace",
+                          is.na(orp.y) ~ "greater_replace"))
+close_joined_sonde %>%
+  ggplot(aes(x = diff_greater, y = diff_minus)) + 
+  geom_point() + 
+  facet_wrap(~pref)
+
+# I don't think we should keep stuff that's more than six days
+# (so that the sonde measurement is for sure closer to that sample than to another sample)
+
+
+clean_sonde_for_join <- 
+  close_joined_sonde %>%
+  mutate(keep = case_when(pref %in% c("greater","greater_replace", "lose_lose_greater") ~ "\\.x",
+                          pref %in% c("minus","minus_replace","lose_lose_minus") ~ "\\.y")) %>%
+  rename(diff.x = diff_greater,
+         diff.y = diff_minus) %>%
+  pivot_longer(cols = c(ends_with(".x"), ends_with(".y")), names_to = "Variable", values_to = "Measurement",
+               values_transform = as.character) %>%
+  filter(str_detect(Variable, keep)) %>%
+  mutate(Variable = str_remove(Variable, "\\.y|\\.x")) %>% 
+  pivot_wider(names_from = Variable, values_from = Measurement) %>%
+  select(Sample_ID, sonde_temp:par, diff) %>%
+  mutate(across(sonde_temp:diff, as.numeric)) %>%
+  filter(diff <= 6) %>%
+  select(-diff)
+
+
+nrow(clean_sonde_for_join)
+
+clean_sonde_for_join %>%
+  summarize(across(sonde_temp:par, \(x)sum(is.na(x))))
+
+good_metadata_temp_oxy_sonde <- left_join(good_metadata_temp_oxy, clean_sonde_for_join)
+
+rownames(good_metadata_temp_oxy_sonde) <- good_metadata_temp_oxy_sonde$DNA_ID
+
+```
+
+Okay, we did pretty good! We have sonde measurements within six days of 126 of our samples. 36 of those days we lack some of the water chemistry. Still, it's a start. 
+
+
+# Bring metadata back into phyloseq
+
+
+```{r add-metadata-to-phyloseq}
+
+meta_physeq <- trim_tree_physeq
+
+sample_data(meta_physeq) <- good_metadata_temp_oxy_sonde
+
+save(meta_physeq, file =  "data/06_Organize_Metadata/meta_physeq.RData")
+```
+
+
+
+```{r session-info}
+devtools::session_info()
+
+```

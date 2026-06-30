@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.3.450">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Augustus Pendleton">
+<meta name="dcterms.date" content="2025-01-02">
+
+<title>Generating ASVs for AAI Pond Stratification Project</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="02_Generate_ASVs_files/libs/clipboard/clipboard.min.js"></script>
+<script src="02_Generate_ASVs_files/libs/quarto-html/quarto.js"></script>
+<script src="02_Generate_ASVs_files/libs/quarto-html/popper.min.js"></script>
+<script src="02_Generate_ASVs_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="02_Generate_ASVs_files/libs/quarto-html/anchor.min.js"></script>
+<link href="02_Generate_ASVs_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="02_Generate_ASVs_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="02_Generate_ASVs_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="02_Generate_ASVs_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="02_Generate_ASVs_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#loading-packages" id="toc-loading-packages" class="nav-link active" data-scroll-target="#loading-packages">Loading packages</a></li>
+  <li><a href="#goals-of-this-document" id="toc-goals-of-this-document" class="nav-link" data-scroll-target="#goals-of-this-document">Goals of this document</a></li>
+  <li><a href="#set-the-path-to-the-seq-files" id="toc-set-the-path-to-the-seq-files" class="nav-link" data-scroll-target="#set-the-path-to-the-seq-files">Set the path to the seq files</a></li>
+  <li><a href="#load-in-forward-and-reverse-reads-and-assess-the-quality" id="toc-load-in-forward-and-reverse-reads-and-assess-the-quality" class="nav-link" data-scroll-target="#load-in-forward-and-reverse-reads-and-assess-the-quality">Load in Forward and Reverse reads and assess the quality</a></li>
+  <li><a href="#filter-and-trim" id="toc-filter-and-trim" class="nav-link" data-scroll-target="#filter-and-trim">Filter and Trim</a></li>
+  <li><a href="#generate-an-error-model" id="toc-generate-an-error-model" class="nav-link" data-scroll-target="#generate-an-error-model">Generate an error model</a></li>
+  <li><a href="#inferring-asvs-on-the-forward-and-reverse-sequences" id="toc-inferring-asvs-on-the-forward-and-reverse-sequences" class="nav-link" data-scroll-target="#inferring-asvs-on-the-forward-and-reverse-sequences">Inferring ASVs on the forward and reverse sequences</a></li>
+  <li><a href="#merge-forward-and-reverse-asvs" id="toc-merge-forward-and-reverse-asvs" class="nav-link" data-scroll-target="#merge-forward-and-reverse-asvs">Merge forward and reverse ASVs</a></li>
+  <li><a href="#generate-a-count-table" id="toc-generate-a-count-table" class="nav-link" data-scroll-target="#generate-a-count-table">Generate a count table!</a></li>
+  <li><a href="#check-remove-for-chimeras-bimeras" id="toc-check-remove-for-chimeras-bimeras" class="nav-link" data-scroll-target="#check-remove-for-chimeras-bimeras">Check &amp; Remove for Chimeras (Bimeras)</a></li>
+  <li><a href="#size-selection" id="toc-size-selection" class="nav-link" data-scroll-target="#size-selection">Size Selection</a></li>
+  <li><a href="#track-the-sequences-through-the-pipeline" id="toc-track-the-sequences-through-the-pipeline" class="nav-link" data-scroll-target="#track-the-sequences-through-the-pipeline">Track the sequences through the pipeline</a></li>
+  <li><a href="#prepare-the-data-for-export" id="toc-prepare-the-data-for-export" class="nav-link" data-scroll-target="#prepare-the-data-for-export">Prepare the data for export!</a>
+  <ul class="collapse">
+  <li><a href="#asv-table" id="toc-asv-table" class="nav-link" data-scroll-target="#asv-table">1. ASV Table</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Generating ASVs for AAI Pond Stratification Project</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Augustus Pendleton </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">January 2, 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+</header>
+
+<section id="loading-packages" class="level1">
+<h1>Loading packages</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Efficient loading of the packages </span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(patchwork, dada2, phyloseq, Biostrings, tidyverse, <span class="at">install =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">write_bib</span>(<span class="at">file =</span> <span class="st">"data/02_Generate_ASVs/packages.bib"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Load in the colors and shapes</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"code/R/plotting_aesthetics.R"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Handy function to get slack message when jobs are done</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"code/R/notify_me.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="goals-of-this-document" class="level1">
+<h1>Goals of this document</h1>
+<p>In this document, I read in raw reads from three NextSeq sequencing runs for Orders #10476351 and #10478562. We have 180 samples from the pond stratification project we conducted with the Holgerson lab, as well as 8 blanks and mocks.</p>
+</section>
+<section id="set-the-path-to-the-seq-files" class="level1">
+<h1>Set the path to the seq files</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set path to the gzipped files </span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>path <span class="ot">=</span> <span class="st">"data/00_Sequencing/raw_fastq_symlinks/"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># What files do we have?</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(path)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(files) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 376</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(files)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Plate01_A01_SR_D096_10476351_AAGCNNJM5_R1.fastq.gz"
+[2] "Plate01_A01_SR_D096_10476351_AAGCNNJM5_R2.fastq.gz"
+[3] "Plate01_A02_SR_D104_10476351_AAGCNNJM5_R1.fastq.gz"
+[4] "Plate01_A02_SR_D104_10476351_AAGCNNJM5_R2.fastq.gz"
+[5] "Plate01_A03_SR_D112_10476351_AAGCNNJM5_R1.fastq.gz"
+[6] "Plate01_A03_SR_D112_10476351_AAGCNNJM5_R2.fastq.gz"</code></pre>
+</div>
+</div>
+<p>We have 376 files, which begin with the DNA_IDs you can find in the Schmidt Lab Data Log. There are also Mock communities, PCR negative controls, and indexing controls.</p>
+<p>Next, I count how many reads are empty G strings, which is a sequencing issue we’re dealing with for these data. Remember, all bash commands (and R commands, for that matter) are run from the project ROOT!</p>
+<div class="cell" data-layout-align="center" data-engine.opts="-l">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> code/bash/count_empties.sh data/00_Sequencing/raw_fastq_symlinks <span class="op">&gt;</span> data/00_Sequencing/aai_empties.tsv</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>empties <span class="ot">&lt;-</span> <span class="fu">read_delim</span>(<span class="st">"data/00_Sequencing/aai_empties.tsv"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>empties <span class="sc">%&gt;%</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(File, <span class="st">"SR_D096|SR_D217|PCR|Blank|AP_D154"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 3
+  File                                                 Total_Reads Percent_Empty
+  &lt;chr&gt;                                                      &lt;dbl&gt;         &lt;dbl&gt;
+1 Plate01_A01_SR_D096_10476351_AAGCNNJM5_R1.fastq.gz          3673          0.99
+2 Plate01_H04_PCR_Blanks_10476351_AAGCNNJM5_R1.fastq.…        3339          0.99
+3 Plate01_H08_Blank01_10476351_AAGCNNJM5_R1.fastq.gz             1          0   
+4 Plate02_E12_SR_D217_10476351_AAGCNNJM5_R1.fastq.gz          5017          0.99
+5 Plate02_F08_Blank04_10476351_AAGCNNJM5_R1.fastq.gz             1          0   
+6 Plate02_F12_AP_D154_10476351_AAGCNNJM5_R1.fastq.gz          7064          0.99
+7 Plate02_H04_PCR_Blank_Wind_10476351_AAGCNNJM5_R1.fa…        1176          0.96</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># These are our blanks</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(empties, <span class="fu">aes</span>(<span class="at">x =</span> Total_Reads, <span class="at">y =</span> Percent_Empty,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">color =</span> <span class="fu">str_detect</span>(File, <span class="st">"SR_D096|SR_D217|PCR|Blank|AP_D154"</span>))) <span class="sc">+</span> </span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Total Reads in Sample"</span>, <span class="at">y =</span> <span class="st">"Percent Empty Reads"</span>) <span class="sc">+</span> </span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.001</span>,<span class="dv">1</span>)) <span class="sc">+</span> </span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span> </span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">color =</span> <span class="st">"Is a blank?"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/count_empties-1.png" class="img-fluid figure-img" width="1800"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="load-in-forward-and-reverse-reads-and-assess-the-quality" class="level1">
+<h1>Load in Forward and Reverse reads and assess the quality</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create variable for the forward and the reverse reads</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Forward read variable </span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>forward_reads <span class="ot">&lt;-</span> </span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list.files</span>(path,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">pattern =</span> <span class="st">"R1.fastq.gz"</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>reverse_reads <span class="ot">&lt;-</span> </span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list.files</span>(path,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">pattern =</span> <span class="st">"R2.fastq.gz"</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>sample_names <span class="ot">&lt;-</span> </span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">bname =</span> <span class="fu">basename</span>(forward_reads)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>            ) <span class="sc">%&gt;%</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>           <span class="fu">separate_wider_delim</span>(bname, <span class="at">delim =</span> <span class="st">"_"</span>, <span class="at">names_sep =</span> <span class="st">"_"</span>, <span class="at">too_few =</span> <span class="st">"align_start"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>           <span class="fu">transmute</span>(<span class="at">sample_name =</span> <span class="fu">paste</span>(bname_3, bname_4, <span class="at">sep =</span> <span class="st">"_"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>           <span class="fu">pull</span>()</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a variable holding file names for the Forward and Reverse filtered reads </span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>filtered_filepaths_forward <span class="ot">&lt;-</span> </span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(<span class="st">"data"</span>, <span class="st">"02_Generate_ASVs"</span>, <span class="st">"filtered"</span>, <span class="fu">paste0</span>(sample_names, <span class="st">"_R1_filtered.fastq.gz"</span>))</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>filtered_filepaths_reverse <span class="ot">&lt;-</span> </span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(<span class="st">"data"</span>, <span class="st">"02_Generate_ASVs"</span>, <span class="st">"filtered"</span>, <span class="fu">paste0</span>(sample_names, <span class="st">"_R2_filtered.fastq.gz"</span>))</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Show the quality of each base on the reads</span></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">031491</span>)</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>random_plots <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">188</span>, <span class="at">size =</span> <span class="dv">6</span>)</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a><span class="co"># forward_qual_plots &lt;-</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a><span class="co">#       plotQualityProfile(forward_reads[random_plots])</span></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a><span class="co"># reverse_qual_plots &lt;-</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a><span class="co">#       plotQualityProfile(reverse_reads[random_plots])</span></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(forward_qual_plots,</span></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/forward_qual_plots.rds",</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(reverse_qual_plots,</span></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/reverse_qual_plots.rds",</span></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>forward_qual_plots <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/forward_qual_plots.rds"</span>)</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>reverse_qual_plots <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/reverse_qual_plots.rds"</span>)</span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>forward_qual_plots</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/read-and-quality-1.png" class="img-fluid figure-img" width="2400"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>reverse_qual_plots</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/read-and-quality-2.png" class="img-fluid figure-img" width="2400"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="filter-and-trim" class="level1">
+<h1>Filter and Trim</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">031491</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># filtered_outs &lt;-</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   filterAndTrim(forward_reads,</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">#               filtered_filepaths_forward,</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">#               reverse_reads,</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co">#               filtered_filepaths_reverse,</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">#                             truncLen = c(271,272),</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co">#                             trimLeft = c(19,20),</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">#                             maxN = 0,</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co">#                             maxEE = c(2,2),</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co">#                             truncQ = 2,</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">#                             rm.phix = TRUE,</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">#                             compress = TRUE,</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="co">#                             multithread = 60,</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="co">#                             orient.fwd = "GTG"</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="co">#                             )</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(filtered_outs,</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/filtered_outs.rds",</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>filtered_outs <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/filtered_outs.rds"</span>)</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="co"># filt_forward_qual_plots &lt;-</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a><span class="co">#       plotQualityProfile(filtered_filepaths_forward[random_plots])</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a><span class="co"># filt_reverse_qual_plots &lt;-</span></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a><span class="co">#       plotQualityProfile(filtered_filepaths_reverse[random_plots])</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(filt_forward_qual_plots,</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/filt_forward_qual_plots.rds",</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(filt_reverse_qual_plots,</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/filt_reverse_qual_plots.rds",</span></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>filt_forward_qual_plots <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/filt_forward_qual_plots.rds"</span>)</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>filt_reverse_qual_plots <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/filt_reverse_qual_plots.rds"</span>)</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>filt_forward_qual_plots</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/filter-trim-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>filt_reverse_qual_plots</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/filter-trim-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>filtered_outs <span class="sc">%&gt;%</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">Median_Reads_In =</span> <span class="fu">median</span>(reads.in),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">Median_Reads_Out =</span> <span class="fu">median</span>(reads.out),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">Median_Reads_Removed =</span> Median_Reads_In <span class="sc">-</span> Median_Reads_Out,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">Percent_Removed =</span> Median_Reads_Removed <span class="sc">/</span> Median_Reads_In)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Median_Reads_In Median_Reads_Out Median_Reads_Removed Percent_Removed
+1          488336         287094.5             201241.5       0.4120964</code></pre>
+</div>
+</div>
+<p>We drop a lot of reads from each sequencing run - almost 40%! That surprises me I guess.</p>
+<p>Did we lose any samples?</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>filtered_outs <span class="sc">%&gt;%</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(reads.out <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">str_remove</span>(<span class="st">"R1.fastq.gz"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Plate01_H08_Blank01_10476351_AAGCNNJM5_"
+[2] "Plate02_F08_Blank04_10476351_AAGCNNJM5_"</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>new_filtered_filepaths_forward <span class="ot">&lt;-</span> </span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  filtered_filepaths_forward[<span class="sc">!</span><span class="fu">str_detect</span>(filtered_filepaths_forward, <span class="at">pattern =</span> <span class="st">"Blank01_10476351|Blank04_10476351"</span>)]</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>new_filtered_filepaths_reverse <span class="ot">&lt;-</span> </span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  filtered_filepaths_reverse[<span class="sc">!</span><span class="fu">str_detect</span>(filtered_filepaths_reverse, <span class="at">pattern =</span> <span class="st">"Blank01_10476351|Blank04_10476351"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="generate-an-error-model" class="level1">
+<h1>Generate an error model</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Learn errors</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"code/R/loess_error.R"</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># This function is from here: worth reading in its entirety</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># https://github.com/benjjneb/dada2/issues/1307</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co"># There has been active discussion the past few months that binned quality scores need to use many more bases than continuous quality scores to prevent spurious ASVs. </span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co"># https://github.com/benjjneb/dada2/issues/1307</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co"># As such, I'm bumping up my nbases all the way to 1e10, which seems crazy but hopefully only need to run once. I also remove all blanks from the error model.</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="co"># error_models_forward &lt;-</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="co">#         learnErrors(filtered_filepaths_forward[!str_detect(filtered_filepaths_forward, "SR_D096|SR_D217|PCR|Blank|AP_D154")],</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="co">#                     multithread = 60,</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="co">#                     verbose = FALSE,</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="co">#                     errorEstimationFunction = loessErrfun_mod4,</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="co">#                     nbases = 1e10</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="co">#                     )</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="co"># notify_me(exists("error_models_forward"), "forward_finished")</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="co"># error_models_reverse &lt;-</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a><span class="co">#         learnErrors(filtered_filepaths_reverse[!str_detect(filtered_filepaths_reverse, "SR_D096|SR_D217|PCR|Blank|AP_D154")],</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="co">#                     multithread = 60,</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a><span class="co">#                     verbose = FALSE,</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a><span class="co">#                     errorEstimationFunction = loessErrfun_mod4,</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a><span class="co">#                     nbases = 1e10</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a><span class="co">#                     )</span></span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a><span class="co"># notify_me(exists("error_models_reverse"), "reverse_finished")</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(error_models_forward, file = "data/02_Generate_ASVs/error_models_forward.rds")</span></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(error_models_reverse, file = "data/02_Generate_ASVs/error_models_reverse.rds")</span></span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>error_models_forward <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/error_models_forward.rds"</span>)</span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>error_models_reverse <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/error_models_reverse.rds"</span>)</span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the errors</span></span>
+<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a><span class="co"># the estimated error rates (black line) are a good fit to the observed rates (points), and the error rates drop with increased quality as expected</span></span>
+<span id="cb19-35"><a href="#cb19-35" aria-hidden="true" tabindex="-1"></a><span class="fu">plotErrors</span>(error_models_forward,</span>
+<span id="cb19-36"><a href="#cb19-36" aria-hidden="true" tabindex="-1"></a>           <span class="at">nominalQ =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/learn-errors-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotErrors</span>(error_models_reverse,</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">nominalQ =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/learn-errors-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Predicted error hews fairly close to observed error, which is good.</p>
+</section>
+<section id="inferring-asvs-on-the-forward-and-reverse-sequences" class="level1">
+<h1>Inferring ASVs on the forward and reverse sequences</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dada_forwards &lt;-</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">#   dada(new_filtered_filepaths_forward,</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co">#        err = error_models_forward,</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">#        multithread = 60)</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co"># notify_me(exists("dada_forwards"), message = "Forward done")</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="co"># dada_reverses &lt;-</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co">#   dada(new_filtered_filepaths_reverse,</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="co">#        err = error_models_reverse,</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="co">#        multithread = 60)</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="co"># notify_me(exists("dada_reverses"), message = "Reverse done")</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(dada_forwards,</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/dada_forwards.rds",</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(dada_reverses,</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/dada_reverses.rds",</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>dada_forwards <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/dada_forwards.rds"</span>)</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>dada_reverses <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/dada_reverses.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="merge-forward-and-reverse-asvs" class="level1">
+<h1>Merge forward and reverse ASVs</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># merged_amplicons &lt;-</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">#     mergePairs(dada_forwards,</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co">#                new_filtered_filepaths_forward,</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co">#                dada_reverses,</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co">#                new_filtered_filepaths_reverse,</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="co">#                verbose = FALSE)</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="co"># notify_me(exists("merged_amplicons"), "We merged")</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(merged_amplicons,</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co">#           file = "data/02_Generate_ASVs/merged_amplicons.rds",</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="co">#           compress = "gz")</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>merged_amplicons <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/merged_amplicons.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="generate-a-count-table" class="level1">
+<h1>Generate a count table!</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>seqtabs <span class="ot">&lt;-</span> <span class="fu">makeSequenceTable</span>(merged_amplicons)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Let's look at the sequence distributions for each run to confirm they're similar</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>seqtabs <span class="sc">%&gt;%</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>        getSequences <span class="sc">%&gt;%</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        nchar <span class="sc">%&gt;%</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>        table <span class="sc">%&gt;%</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>        sort</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.
+  479   482   490   492   471   472   484   491   474   481   475   477   485 
+    2     2     2     2     3     3     3     3     4     4     5     5     5 
+  459   468   473   483   487   476   488   440   461   480   486   489   465 
+    6     6     6     6     6     7     7     8     8     8     8     8     9 
+  467   470   458   450   464   469   454   463   466   444   448   442   456 
+    9     9    10    11    11    11    12    12    12    14    14    15    15 
+  478   432   447   462   443   434   449   455   435   453   441   452   457 
+   15    16    16    16    17    18    18    18    19    19    20    20    20 
+  445   460   438   446   427   433   384   437   374   451   385   386   431 
+   21    21    25    25    26    28    29    29    30    30    31    31    31 
+  439   422   426   362   388   389   368   383   391   436   376   365   390 
+   31    32    32    33    33    33    35    35    36    36    37    38    38 
+  404   392   397   407   370   387   429   341   356   393   371   424   361 
+   38    39    39    39    40    40    40    41    41    41    42    42    43 
+  344   359   380   398   406   409   423   351   420   353   367   381   399 
+   44    44    44    44    44    44    44    46    46    47    47    48    48 
+  369   400   428   343   373   401   350   382   366   357   360   402   410 
+   49    49    49    50    50    50    51    51    52    53    53    53    54 
+  412   417   340   364   332   405   336   354   372   395   348   414   352 
+   54    54    55    57    58    58    59    59    59    59    60    60    62 
+  377   379   413   375   339   355   408   349   378   396   333   338   346 
+   62    62    62    63    64    66    66    67    67    68    69    69    69 
+  416   419   335   363   394   418   430   334   342   403   345   411   421 
+   69    69    70    70    71    71    72    75    75    75    77    77    80 
+  347   331   329   330   337   415   324   358   323   326   314   318   295 
+   83    86    88    88    89    93   104   113   129   134   136   140   152 
+  325   327   292   317   319   298   322   297   315   310   286   309   311 
+  155   156   157   159   160   162   162   164   164   170   171   175   175 
+  316   328   308   320   293   279   302   425   296   271   280   321   273 
+  179   179   180   180   181   182   182   182   188   189   194   194   195 
+  294   268   289   303   305   299   263   275   266   300   262   285   304 
+  195   198   199   203   207   211   212   215   217   217   220   220   221 
+  307   287   265   281   269   306   276   270   259   260   277   284   272 
+  224   226   228   228   229   229   231   235   236   240   240   245   248 
+  312   261   283   301   264   291   278   288   258   313   282   267   290 
+  250   256   259   267   268   272   276   279   281   287   294   296   310 
+  274   257   256   255   252   254   253 
+  326   351   484  1110  1498  6405 39780 </code></pre>
+</div>
+</div>
+<p>Okay so it looks like a majority of ASVs are length 253 and 254.</p>
+</section>
+<section id="check-remove-for-chimeras-bimeras" class="level1">
+<h1>Check &amp; Remove for Chimeras (Bimeras)</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identify and remove chimeras</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co"># seqtab_nochim &lt;- removeBimeraDenovo(seqtabs,</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">#                                     multithread = 60)</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co"># write_rds(seqtab_nochim, file = "data/02_Generate_ASVs/seqtab_nochim.rds")</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>seqtab_nochim <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data/02_Generate_ASVs/seqtab_nochim.rds"</span>)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>asvs <span class="ot">&lt;-</span> <span class="fu">dim</span>(seqtab_nochim)[<span class="dv">2</span>]</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="co"># What proportion of counts were removed? </span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>chim_check <span class="ot">&lt;-</span> <span class="fu">sum</span>(seqtab_nochim)<span class="sc">/</span><span class="fu">sum</span>(seqtabs)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>frac_removed <span class="ot">&lt;-</span> (<span class="dv">1</span><span class="sc">-</span>chim_check)<span class="sc">*</span><span class="dv">100</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>We removed 2.4758474% of reads when filtering for chimaeras.</p>
+</section>
+<section id="size-selection" class="level1">
+<h1>Size Selection</h1>
+<p>I also want to get rid of ASVs that are too big.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>asv_keeps <span class="ot">&lt;-</span> <span class="fu">nchar</span>(<span class="fu">getSequences</span>(seqtab_nochim)) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">253</span>,<span class="dv">254</span>) </span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>seqtab_nc_len <span class="ot">&lt;-</span> seqtab_nochim[,asv_keeps]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>We removed all ASVs that weren’t size 252 or 253.</p>
+</section>
+<section id="track-the-sequences-through-the-pipeline" class="level1">
+<h1>Track the sequences through the pipeline</h1>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># create a little function to identify number seqs </span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>getN <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">sum</span>(<span class="fu">getUniques</span>(x))</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>dada_forward_reads <span class="ot">&lt;-</span> </span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map_dbl</span>(dada_forwards, getN) </span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>dada_reverse_reads <span class="ot">&lt;-</span> </span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(dada_reverses, getN) </span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>merged_reads <span class="ot">&lt;-</span> </span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(merged_amplicons, getN) </span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>sum_filter_df <span class="ot">&lt;-</span> </span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  filtered_outs <span class="sc">%&gt;%</span></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="at">var =</span> <span class="st">"sample_name"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate_wider_delim</span>(sample_name, <span class="at">delim =</span> <span class="st">"_"</span>, <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"A"</span>,<span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>), <span class="at">too_many =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sample_name =</span> <span class="fu">paste</span>(C,D, <span class="at">sep =</span> <span class="st">"_"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sample_name) <span class="sc">%&gt;%</span></span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">input =</span> <span class="fu">sum</span>(reads.in),</span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>            <span class="at">filtered =</span> <span class="fu">sum</span>(reads.out)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(filtered <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Make the table to track the seqs </span></span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>new_sample_names <span class="ot">&lt;-</span> new_filtered_filepaths_forward <span class="sc">%&gt;%</span></span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>  basename <span class="sc">%&gt;%</span></span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">str_remove</span>(<span class="st">"_R1_filtered.fastq.gz"</span>)</span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-31"><a href="#cb27-31" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(new_sample_names <span class="sc">==</span> new_filtered_filepaths_reverse <span class="sc">%&gt;%</span></span>
+<span id="cb27-32"><a href="#cb27-32" aria-hidden="true" tabindex="-1"></a>  basename <span class="sc">%&gt;%</span></span>
+<span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">str_remove</span>(<span class="st">"_R2_filtered.fastq.gz"</span>))</span>
+<span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-35"><a href="#cb27-35" aria-hidden="true" tabindex="-1"></a>track_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">sample_name =</span> new_sample_names) <span class="sc">%&gt;%</span></span>
+<span id="cb27-36"><a href="#cb27-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(sum_filter_df) <span class="sc">%&gt;%</span></span>
+<span id="cb27-37"><a href="#cb27-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(dada_forward_reads,</span>
+<span id="cb27-38"><a href="#cb27-38" aria-hidden="true" tabindex="-1"></a>        dada_reverse_reads,</span>
+<span id="cb27-39"><a href="#cb27-39" aria-hidden="true" tabindex="-1"></a>        merged_reads,</span>
+<span id="cb27-40"><a href="#cb27-40" aria-hidden="true" tabindex="-1"></a>        <span class="fu">rowSums</span>(seqtab_nc_len))</span>
+<span id="cb27-41"><a href="#cb27-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-42"><a href="#cb27-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-43"><a href="#cb27-43" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(track_df)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                             sample_name  input filtered dada_forward_reads
+SR_D096_R1_filtered.fastq.gz     SR_D096   3673     2067               2055
+SR_D104_R1_filtered.fastq.gz     SR_D104 566697   330009             318908
+SR_D112_R1_filtered.fastq.gz     SR_D112 588600   354264             342734
+SR_D120_R1_filtered.fastq.gz     SR_D120 582095   363770             347658
+SR_D127_R1_filtered.fastq.gz     SR_D127 486697   300767             287544
+SR_D135_R1_filtered.fastq.gz     SR_D135 436446   259431             246484
+                             dada_reverse_reads merged_reads
+SR_D096_R1_filtered.fastq.gz               2049            2
+SR_D104_R1_filtered.fastq.gz             320593       285525
+SR_D112_R1_filtered.fastq.gz             342939       286148
+SR_D120_R1_filtered.fastq.gz             348423       300154
+SR_D127_R1_filtered.fastq.gz             288180       251177
+SR_D135_R1_filtered.fastq.gz             246783       199774
+                             rowSums(seqtab_nc_len)
+SR_D096_R1_filtered.fastq.gz                      2
+SR_D104_R1_filtered.fastq.gz                 266934
+SR_D112_R1_filtered.fastq.gz                 269281
+SR_D120_R1_filtered.fastq.gz                 279349
+SR_D127_R1_filtered.fastq.gz                 234882
+SR_D135_R1_filtered.fastq.gz                 188732</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Change column names </span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(track_df) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"DNA_ID"</span> , <span class="st">"input"</span>, <span class="st">"filtered"</span>, <span class="st">"denoisedF"</span>, <span class="st">"denoisedR"</span>, <span class="st">"merged"</span>, <span class="st">"nochim"</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(track_df) <span class="ot">&lt;-</span> track_df<span class="sc">$</span>DNA_ID</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate a plot to track the reads through our DADA2 pipeline</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>track_df <span class="sc">%&gt;%</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(input<span class="sc">:</span>nochim, <span class="at">names_to =</span> <span class="st">"read_type"</span>, <span class="at">values_to =</span> <span class="st">"num_reads"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">#left_join(metadata, by = "sample_name") %&gt;% </span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">read_type =</span> <span class="fu">fct_relevel</span>(read_type, </span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"input"</span>, <span class="st">"filtered"</span>, <span class="st">"denoisedF"</span>, <span class="st">"denoisedR"</span>, <span class="st">"merged"</span>, <span class="st">"nochim"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> read_type, <span class="at">y =</span> num_reads, <span class="at">fill =</span> read_type)) <span class="sc">+</span> </span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#facet_grid(~strata) + </span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">group =</span> DNA_ID)) <span class="sc">+</span> </span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="dv">3</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span> </span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_brewer</span>(<span class="at">palette =</span> <span class="st">"Spectral"</span>) <span class="sc">+</span> </span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span> </span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Filtering Step"</span>, <span class="at">y =</span> <span class="st">"Number of Sequences"</span>) <span class="sc">+</span></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>,</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">45</span>, <span class="at">vjust =</span> <span class="dv">1</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/track-seqs-loess-1.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># make track dataframe and edit names to match metadata</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>track_df_final <span class="ot">&lt;-</span> track_df <span class="sc">%&gt;%</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">perc_reads_retained =</span> <span class="dv">100</span> <span class="sc">*</span> nochim <span class="sc">/</span> input)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(track_df_final<span class="sc">$</span>perc_reads_retained, <span class="at">breaks =</span> <span class="dv">50</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/track-seqs-loess-2.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(track_df_final<span class="sc">$</span>nochim, <span class="at">breaks =</span> <span class="dv">50</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../figures/02_Generate_ASVs/track-seqs-loess-3.png" class="img-fluid figure-img" width="2100"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>med_read_retained <span class="ot">&lt;-</span> <span class="fu">median</span>(track_df_final<span class="sc">$</span>nochim)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>med_perc_retained <span class="ot">&lt;-</span> <span class="fu">median</span>(track_df_final<span class="sc">$</span>perc_reads_retained)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>num_asvs <span class="ot">&lt;-</span> <span class="fu">ncol</span>(seqtab_nc_len)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Overall using the updated error model, we retained 2.34517^{5} reads and 48.2713599 % of reads. We inferred 36599 ASVs.</p>
+</section>
+<section id="prepare-the-data-for-export" class="level1">
+<h1>Prepare the data for export!</h1>
+<section id="asv-table" class="level2">
+<h2 class="anchored" data-anchor-id="asv-table">1. ASV Table</h2>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="do">############## Modify the ASV names and then save a fasta file! </span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Give headers more manageable names</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co"># First pull the ASV sequences</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>asv_seqs <span class="ot">&lt;-</span> <span class="fu">colnames</span>(seqtab_nc_len)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="co"># make headers for our ASV seq fasta file, which will be our asv names</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>asv_headers <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="fu">dim</span>(seqtab_nc_len)[<span class="dv">2</span>], <span class="at">mode =</span> <span class="st">"character"</span>)</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a><span class="co"># loop through vector and fill it in with ASV names </span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">dim</span>(seqtab_nc_len)[<span class="dv">2</span>]) {</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  asv_headers[i] <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">"&gt;ASV"</span>, i, <span class="at">sep =</span> <span class="st">"_"</span>)</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a><span class="co"># intitution check</span></span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(asv_headers, <span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "&gt;ASV_1"  "&gt;ASV_2"  "&gt;ASV_3"  "&gt;ASV_4"  "&gt;ASV_5"  "&gt;ASV_6"  "&gt;ASV_7" 
+ [8] "&gt;ASV_8"  "&gt;ASV_9"  "&gt;ASV_10" "&gt;ASV_11" "&gt;ASV_12" "&gt;ASV_13" "&gt;ASV_14"
+[15] "&gt;ASV_15" "&gt;ASV_16" "&gt;ASV_17" "&gt;ASV_18" "&gt;ASV_19" "&gt;ASV_20"</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="do">##### Rename ASVs in table then write out our ASV fasta file! </span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>asv_tab <span class="ot">&lt;-</span> <span class="fu">t</span>(seqtab_nc_len)</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="do">## Rename our asvs! </span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="fu">row.names</span>(asv_tab) <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">"&gt;"</span>, <span class="st">""</span>, asv_headers)</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a><span class="co">#View(asv_tab)</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Write the count table to a file! </span></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="fu">write.table</span>(asv_tab, <span class="st">"data/02_Generate_ASVs/ASV_counts.tsv"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\t</span><span class="st">"</span>, <span class="at">quote =</span> <span class="cn">FALSE</span>, <span class="at">col.names =</span> <span class="cn">NA</span>)</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Write out the fasta file for reference later on for what seq matches what ASV</span></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>asv_fasta <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rbind</span>(asv_headers, asv_seqs))</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Save to a file!</span></span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a><span class="fu">write</span>(asv_fasta, <span class="st">"data/02_Generate_ASVs/ASVs.fasta"</span>)</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a><span class="co"># And save our seqtab_nc_len R Object for taxonomic assignment</span></span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a><span class="fu">row.names</span>(seqtab_nc_len) <span class="ot">&lt;-</span> new_sample_names</span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(seqtab_nc_len, <span class="at">file =</span> <span class="st">"data/02_Generate_ASVs/seqtab_nc_len.RData"</span>)</span>
+<span id="cb35-22"><a href="#cb35-22" aria-hidden="true" tabindex="-1"></a><span class="co"># And save our meta_track R object</span></span>
+<span id="cb35-23"><a href="#cb35-23" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(track_df_final, <span class="at">file =</span> <span class="st">"data/02_Generate_ASVs/track_df_final.RData"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">session_info</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.2.1 (2022-06-23)
+ os       Rocky Linux 9.4 (Blue Onyx)
+ system   x86_64, linux-gnu
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       America/New_York
+ date     2025-01-02
+ pandoc   3.1.1 @ /usr/lib/rstudio-server/bin/quarto/bin/tools/ (via rmarkdown)
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ ! package              * version    date (UTC) lib source
+ P ade4                   1.7-22     2023-02-06 [?] CRAN (R 4.2.1)
+ P ape                    5.8        2024-04-11 [?] CRAN (R 4.2.1)
+   Biobase                2.58.0     2022-11-01 [1] Bioconductor
+   BiocGenerics         * 0.44.0     2022-11-01 [1] Bioconductor
+ P BiocManager            1.30.25    2024-08-28 [?] CRAN (R 4.2.1)
+   BiocParallel           1.32.6     2023-03-17 [1] Bioconductor
+ P biomformat             1.26.0     2022-11-01 [?] Bioconductor
+ P Biostrings           * 2.70.3     2024-03-13 [?] Bioconductor 3.18 (R 4.2.1)
+ P bit                    4.5.0.1    2024-12-03 [?] CRAN (R 4.2.1)
+ P bit64                  4.5.2      2024-09-22 [?] CRAN (R 4.2.1)
+   bitops                 1.0-9      2024-10-03 [1] CRAN (R 4.2.1)
+ P cachem                 1.1.0      2024-05-16 [?] CRAN (R 4.2.1)
+ P cli                    3.6.3      2024-06-21 [?] CRAN (R 4.2.1)
+ P cluster                2.1.3      2022-03-28 [?] CRAN (R 4.2.1)
+ P codetools              0.2-18     2020-11-04 [?] CRAN (R 4.2.1)
+   colorspace             2.1-1      2024-07-26 [1] CRAN (R 4.2.1)
+ P crayon                 1.5.3      2024-06-20 [?] CRAN (R 4.2.1)
+   dada2                * 1.26.0     2022-11-01 [1] Bioconductor
+ P data.table             1.16.4     2024-12-06 [?] CRAN (R 4.2.1)
+   DelayedArray           0.24.0     2022-11-01 [1] Bioconductor
+   deldir                 2.0-4      2024-02-28 [1] CRAN (R 4.2.1)
+ P devtools               2.4.5      2022-10-11 [?] CRAN (R 4.2.1)
+ P digest                 0.6.37     2024-08-19 [?] CRAN (R 4.2.1)
+ P dplyr                * 1.1.4      2023-11-17 [?] CRAN (R 4.2.1)
+ P ellipsis               0.3.2      2021-04-29 [?] CRAN (R 4.2.1)
+ P evaluate               1.0.1      2024-10-10 [?] CRAN (R 4.2.1)
+ P fansi                  1.0.6      2023-12-08 [?] CRAN (R 4.2.1)
+   farver                 2.1.2      2024-05-13 [1] CRAN (R 4.2.1)
+ P fastmap                1.2.0      2024-05-15 [?] CRAN (R 4.2.1)
+ P forcats              * 1.0.0      2023-01-29 [?] CRAN (R 4.2.1)
+ P foreach                1.5.2      2022-02-02 [?] CRAN (R 4.2.1)
+ P fs                     1.6.5      2024-10-30 [?] CRAN (R 4.2.1)
+ P generics               0.1.3      2022-07-05 [?] CRAN (R 4.2.1)
+   GenomeInfoDb         * 1.34.9     2023-02-02 [1] Bioconductor
+   GenomeInfoDbData       1.2.9      2024-12-14 [1] Bioconductor
+   GenomicAlignments      1.34.1     2023-03-09 [1] Bioconductor
+   GenomicRanges          1.50.2     2022-12-16 [1] Bioconductor
+   ggplot2              * 3.5.1      2024-04-23 [1] CRAN (R 4.2.1)
+ P glue                   1.8.0      2024-09-30 [?] CRAN (R 4.2.1)
+   gtable                 0.3.6      2024-10-25 [1] CRAN (R 4.2.1)
+ P hms                    1.1.3      2023-03-21 [?] CRAN (R 4.2.1)
+ P htmltools              0.5.8.1    2024-04-04 [?] CRAN (R 4.2.1)
+ P htmlwidgets            1.6.4      2023-12-06 [?] CRAN (R 4.2.1)
+ P httpuv                 1.6.15     2024-03-26 [?] CRAN (R 4.2.1)
+   hwriter                1.3.2.1    2022-04-08 [1] CRAN (R 4.2.1)
+ P igraph                 2.1.2      2024-12-07 [?] CRAN (R 4.2.1)
+   interp                 1.1-6      2024-01-26 [1] CRAN (R 4.2.1)
+   IRanges              * 2.32.0     2022-11-01 [1] Bioconductor
+ P iterators              1.0.14     2022-02-05 [?] CRAN (R 4.2.1)
+   jpeg                   0.1-10     2022-11-29 [1] CRAN (R 4.2.1)
+ P jsonlite               1.8.9      2024-09-20 [?] CRAN (R 4.2.1)
+ P knitr                  1.49       2024-11-08 [?] CRAN (R 4.2.1)
+   labeling               0.4.3      2023-08-29 [1] CRAN (R 4.2.1)
+ P later                  1.4.1      2024-11-27 [?] CRAN (R 4.2.1)
+ P lattice                0.20-45    2021-09-22 [?] CRAN (R 4.2.1)
+   latticeExtra           0.6-30     2022-07-04 [1] CRAN (R 4.2.1)
+ P lifecycle              1.0.4      2023-11-07 [?] CRAN (R 4.2.1)
+ P lubridate            * 1.9.4      2024-12-08 [?] CRAN (R 4.2.1)
+ P magrittr               2.0.3      2022-03-30 [?] CRAN (R 4.2.1)
+ P MASS                   7.3-57     2022-04-22 [?] CRAN (R 4.2.1)
+ P Matrix                 1.6-5      2024-01-11 [?] CRAN (R 4.2.1)
+   MatrixGenerics         1.10.0     2022-11-01 [1] Bioconductor
+   matrixStats            1.4.1      2024-09-08 [1] CRAN (R 4.2.1)
+ P memoise                2.0.1      2021-11-26 [?] CRAN (R 4.2.1)
+ P mgcv                   1.8-40     2022-03-29 [?] CRAN (R 4.2.1)
+ P mime                   0.12       2021-09-28 [?] CRAN (R 4.2.1)
+ P miniUI                 0.1.1.1    2018-05-18 [?] CRAN (R 4.2.1)
+ P multtest               2.54.0     2022-11-01 [?] Bioconductor
+   munsell                0.5.1      2024-04-01 [1] CRAN (R 4.2.1)
+ P NatParksPalettes     * 0.2.0      2022-10-09 [?] CRAN (R 4.2.1)
+ P nlme                   3.1-157    2022-03-25 [?] CRAN (R 4.2.1)
+ P pacman                 0.5.1      2019-03-11 [?] CRAN (R 4.2.1)
+   patchwork            * 1.3.0.9000 2024-12-14 [1] Github (thomasp85/patchwork@2695a9f)
+ P permute                0.9-7      2022-01-27 [?] CRAN (R 4.2.1)
+ P phyloseq             * 1.46.0     2023-10-24 [?] Bioconductor
+ P pillar                 1.9.0      2023-03-22 [?] CRAN (R 4.2.1)
+ P pkgbuild               1.4.5      2024-10-28 [?] CRAN (R 4.2.1)
+ P pkgconfig              2.0.3      2019-09-22 [?] CRAN (R 4.2.1)
+ P pkgload                1.4.0      2024-06-28 [?] CRAN (R 4.2.1)
+   plyr                   1.8.9      2023-10-02 [1] CRAN (R 4.2.1)
+   png                    0.1-8      2022-11-29 [1] CRAN (R 4.2.1)
+ P profvis                0.4.0      2024-09-20 [?] CRAN (R 4.2.1)
+ P promises               1.3.2      2024-11-28 [?] CRAN (R 4.2.1)
+ P purrr                * 1.0.2      2023-08-10 [?] CRAN (R 4.2.1)
+ P R6                     2.5.1      2021-08-19 [?] CRAN (R 4.2.1)
+   RColorBrewer           1.1-3      2022-04-03 [1] CRAN (R 4.2.1)
+ P Rcpp                 * 1.0.13-1   2024-11-02 [?] CRAN (R 4.2.1)
+   RcppParallel           5.1.9      2024-08-19 [1] CRAN (R 4.2.1)
+   RCurl                  1.98-1.16  2024-07-11 [1] CRAN (R 4.2.1)
+ P readr                * 2.1.5      2024-01-10 [?] CRAN (R 4.2.1)
+ P remotes                2.5.0      2024-03-17 [?] CRAN (R 4.2.1)
+   renv                   1.0.3      2023-09-19 [1] CRAN (R 4.2.1)
+   reshape2               1.4.4      2020-04-09 [1] CRAN (R 4.2.1)
+ P rhdf5                  2.42.1     2023-04-07 [?] Bioconductor
+ P rhdf5filters           1.10.1     2023-03-24 [?] Bioconductor
+ P Rhdf5lib               1.20.0     2022-11-01 [?] Bioconductor
+ P rlang                  1.1.4      2024-06-04 [?] CRAN (R 4.2.1)
+ P rmarkdown              2.29       2024-11-04 [?] CRAN (R 4.2.1)
+   Rsamtools              2.14.0     2022-11-01 [1] Bioconductor
+ P rstudioapi             0.17.1     2024-10-22 [?] CRAN (R 4.2.1)
+   S4Vectors            * 0.36.2     2023-02-26 [1] Bioconductor
+   scales                 1.3.0      2023-11-28 [1] CRAN (R 4.2.1)
+ P sessioninfo            1.2.2      2021-12-06 [?] CRAN (R 4.2.1)
+ P shiny                  1.10.0     2024-12-14 [?] CRAN (R 4.2.1)
+   ShortRead              1.56.1     2022-11-18 [1] Bioconductor
+ P stringi                1.8.4      2024-05-06 [?] CRAN (R 4.2.1)
+ P stringr              * 1.5.1      2023-11-14 [?] CRAN (R 4.2.1)
+   SummarizedExperiment   1.28.0     2022-11-01 [1] Bioconductor
+ P survival               3.3-1      2022-03-03 [?] CRAN (R 4.2.1)
+ P tibble               * 3.2.1      2023-03-20 [?] CRAN (R 4.2.1)
+ P tidyr                * 1.3.1      2024-01-24 [?] CRAN (R 4.2.1)
+ P tidyselect             1.2.1      2024-03-11 [?] CRAN (R 4.2.1)
+ P tidyverse            * 2.0.0      2023-02-22 [?] CRAN (R 4.2.1)
+ P timechange             0.3.0      2024-01-18 [?] CRAN (R 4.2.1)
+ P tzdb                   0.4.0      2023-05-12 [?] CRAN (R 4.2.1)
+ P urlchecker             1.0.1      2021-11-30 [?] CRAN (R 4.2.1)
+ P usethis                3.1.0      2024-11-26 [?] CRAN (R 4.2.1)
+ P utf8                   1.2.4      2023-10-22 [?] CRAN (R 4.2.1)
+ P vctrs                  0.6.5      2023-12-01 [?] CRAN (R 4.2.1)
+ P vegan                  2.6-8      2024-08-28 [?] CRAN (R 4.2.1)
+ P vroom                  1.6.5      2023-12-05 [?] CRAN (R 4.2.1)
+ P wacolors             * 0.3.1      2022-03-01 [?] CRAN (R 4.2.1)
+ P withr                  3.0.2      2024-10-28 [?] CRAN (R 4.2.1)
+ P xfun                   0.49       2024-10-31 [?] CRAN (R 4.2.1)
+ P xtable                 1.8-4      2019-04-21 [?] CRAN (R 4.2.1)
+   XVector              * 0.38.0     2022-11-01 [1] Bioconductor
+ P yaml                   2.3.10     2024-07-26 [?] CRAN (R 4.2.1)
+   zlibbioc               1.44.0     2022-11-01 [1] Bioconductor
+
+ [1] /local/workdir/arp277/AAI_PondStratification_2023/renv/library/R-4.2/x86_64-pc-linux-gnu
+ [2] /home/arp277/.cache/R/renv/sandbox/R-4.2/x86_64-pc-linux-gnu/55a30a3c
+
+ P ── Loaded and on-disk path mismatch.
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+</body></html>

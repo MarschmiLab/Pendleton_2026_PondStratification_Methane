@@ -1,0 +1,222 @@
+---
+title: "Predicting Metabolic Functions" 
+author: "Augustus Pendleton"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+knitr: 
+  opts_chunk: 
+    fig.path: ../figures/09_Functional_Prediction/
+editor_options: 
+  chunk_output_type: console
+---
+
+# Goals of this document
+
+# Load Data and Packages
+
+```{r load-packages}
+
+pacman::p_load(phyloseq, patchwork, fun.gus, tidyverse)
+
+source("code/R/plotting_aesthetics.R")
+
+load("data/08_Count_Normalization/abs_physeq.RData")
+
+abs_melt <- 
+  abs_physeq %>%
+  psmelt()
+
+```
+
+# FAPROTAX
+
+```{r downloading-faprotax, engine = "bash", engine.opts = "l", eval = FALSE}
+mkdir -p data/09_Functional_Prediction/faprotax
+
+cd data/09_Functional_Prediction/faprotax
+
+wget https://pages.uoregon.edu/slouca/LoucaLab/archive/FAPROTAX/SECTION_Download/MODULE_Downloads/CLASS_Latest%20release/UNIT_FAPROTAX_1.2.10/FAPROTAX_1.2.10.zip
+
+unzip FAPROTAX_1.2.10.zip
+
+rm FAPROTAX_1.2.10.zip
+```
+
+
+```{r output-for-faprotax, eval = FALSE}
+# pull taxonomy for each ASV
+tax_names <- abs_physeq %>%
+  tax_table() %>%
+  data.frame() %>%
+  mutate(taxonomy = paste(Kingdom, Phylum, Class, Order, Family, Genus, Species, sep = "; ")) %>%
+  select(ASV, taxonomy)
+
+abs_physeq %>%
+  otu_table() %>%
+  psmelt() %>%
+  pivot_wider(names_from = Sample, values_from = Abundance) %>%
+  dplyr::rename(ASV = OTU) %>%
+  left_join(tax_names) %>% # add taxa
+  write_tsv(file = "data/09_Functional_Prediction/faprotax/input_table.tsv")
+```
+
+```{r running-faprotax, engine = "bash", engine.opts = "l", eval = FALSE}
+
+mkdir -p faprotax_output
+
+# Need to load older version of python due to numpy NaN error that I'm not python-savvy enough to solve
+module load python/3.12.7
+
+FAPROTAX_1.2.10/collapse_table.py -i input_table.tsv -g FAPROTAX_1.2.10/FAPROTAX.txt -r faprotax_output/report.txt --out_groups2records_table faprotax_output/asv_fun.tsv -d taxonomy --omit_columns 0 --group_leftovers_as "other" -f -o faprotax_output/func_table.tsv
+
+
+cd ../../
+```
+
+
+```{r reading-back-faprotax}
+
+fapro_raw <- read_tsv("data/09_Functional_Prediction/faprotax/faprotax_output/func_table.tsv")
+
+head(fapro_raw)
+
+clean_fapro <- fapro_raw %>%
+  pivot_longer(cols = 2:181, names_to = "DNA_ID", values_to = "Count") %>%
+  group_by(group) %>% # Group by functional annotation
+  filter(any(Count!=0)) %>% # Get rid of any groups that are all zero
+  ungroup() %>%
+  mutate(group = str_replace_all(group, "_", " "), # remove underscores from metabolic names
+         group = str_to_title(group)) %>% # add capitalization %>%
+  left_join(data.frame(sample_data(abs_physeq)))
+```
+
+
+# What ASVs are predicted for methanotrophy?
+
+```{r find_asv_ids}
+
+asv_funs <- read_tsv("data/09_Functional_Prediction/faprotax/faprotax_output/asv_fun.tsv", comment = "#") %>%
+  select(where(~ any(. != 0)))
+
+asv_funs %>%
+  filter(methanotrophy == 1) %>%
+  pull(record)
+
+```
+
+
+```{r}
+
+methylocystis <- abs_melt %>%
+  filter(Genus == "Methylocystis")
+
+methanotrophs <- abs_melt %>%
+  filter(Family %in% c("Methylomonadaceae", "Methylococcaceae")) %>%
+  rbind(methylocystis)
+
+```
+
+We'll disregard the Alphas for the summarized methanotrophs, given their extremely small proportion
+
+```{r write-out}
+
+methanotrophs %>%
+  filter(Family != "Beijerinckiaceae") %>%
+  group_by(DateTime, treatment, Station_ID, Depth, Family, Sample_ID) %>%
+  summarize(Sum_Abund = sum(Abundance)) %>%
+  ungroup() %>%
+  write_csv(file = "data/09_Functional_Prediction/summarized_methanotrophs.csv")
+
+write_csv(methanotrophs, file = "data/09_Functional_Prediction/all_methanotrophs.csv")
+
+```
+
+
+```{r, Methanotroph_FigA, fig.width = 3, fig.height = 4}
+
+methanotrophs %>%
+  mutate(Filler = case_when(ASV == "ASV_61" ~ "ASV_61\n(Methylococcaceae)",
+                            Family == "Methylococcaceae" ~ "Other\nMethylococcaceae",
+                            Family == "Methylomonadaceae" ~ "Methylomonadaceae",
+                            TRUE ~ "Beijerinkiaceae"),
+         Filler = factor(Filler, levels = rev(c("ASV_61\n(Methylococcaceae)","Other\nMethylococcaceae", "Methylomonadaceae", "Beijerinkiaceae")))) %>%
+  group_by(Filler) %>%
+  summarize(Total_Abund = sum(Abundance)) %>%
+  ungroup() %>%
+  mutate(Perc_Abund = Total_Abund / sum(Total_Abund)) 
+  
+
+
+methanotrophs %>%
+  mutate(Filler = case_when(ASV == "ASV_61" ~ "ASV_61\n(Methylococcaceae)",
+                            Family == "Methylococcaceae" ~ "Other\nMethylococcaceae",
+                            Family == "Methylomonadaceae" ~ "Methylomonadaceae",
+                            TRUE ~ "Beijerinkiaceae"),
+         Filler = factor(Filler, levels = rev(c("ASV_61\n(Methylococcaceae)","Other\nMethylococcaceae", "Methylomonadaceae", "Beijerinkiaceae")))) %>%
+  group_by(Filler) %>%
+  summarize(Total_Abund = sum(Abundance)) %>%
+  ungroup() %>%
+  mutate(Perc_Abund = Total_Abund / sum(Total_Abund)) %>%
+    filter(Filler != "Beijerinkiaceae") %>%
+  ggplot(aes(x = 1, y = Perc_Abund, fill = Filler)) + 
+  geom_col() + 
+  geom_text(aes(label = round(Perc_Abund, 2)), position = position_stack(vjust = 0.4), color = "white") + 
+  geom_text(aes(label = Filler), position = position_stack(vjust = 0.7), color = "white") + 
+  scale_fill_manual(values = rev(c("#759C44", "#29483A", "#DF3383"))) + 
+  labs(y = "% Total Cells") +
+  theme(axis.text.x = element_blank(),
+        axis.title.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        legend.position = "none"
+        ) + 
+  scale_y_continuous(expand = expansion(c(0,0.01)))
+
+```
+
+```{r Methanotroph_Supp_B, fig.width = 6, fig.height = 3}
+
+wilcox_test <- methanotrophs %>%
+  group_by(Depth, Station_ID, Date, treatment) %>%
+  summarize(Sum_Abund = sum(Abundance)) %>%
+  ungroup() %>%
+  pivot_wider(names_from = Depth, values_from = Sum_Abund) %>%
+  nest_by(treatment) %>%
+  mutate(wt_res = list(broom::tidy(wilcox.test(data$Surface, data$Bottom, paired = TRUE)))) %>%
+  unnest(wt_res) %>%
+  rstatix::add_significance() %>%
+  select(treatment, p.value.signif) %>%
+  mutate(treatment = factor(treatment, levels = c("Control","Windscreen","Circulator")))
+
+methanotrophs %>%
+  group_by(Depth, Station_ID, Date, treatment) %>%
+  summarize(Sum_Abund = sum(Abundance)) %>%
+  ungroup() %>%
+  mutate(treatment = factor(treatment, levels = c("Control","Windscreen","Circulator"))) %>%
+  ggplot(aes(x = Depth, y = Sum_Abund, color = treatment, group = paste0(Station_ID, Date))) + 
+    geom_boxplot(aes(group = Depth), outlier.alpha = 0) + 
+  geom_point(alpha = 0.3) + 
+  geom_line(alpha = 0.3) + 
+  scale_y_log10(labels = scales::label_log()) + 
+  facet_wrap(~treatment) + 
+  scale_color_manual(values = c(
+              "Control" = "grey20",
+              "Circulator" = "#d62728",
+              "Windscreen" = "#1f77b4")) + 
+  labs(y = "Methanotrophs (cell/ml)") + 
+  theme(legend.position = "none",
+        axis.title.x = element_blank()) +
+  annotate(geom = "segment", x = 1, xend = 2, y = 8e5, yend = 8e5) +
+  geom_text(data = wilcox_test, aes(x = 1.5, y = 1e6, label = p.value.signif, group = 1, color = "black"))
+
+```
+
+
+
+# Session Info
+
+```{r session-info}
+
+devtools::session_info()
+
+```
+
+
